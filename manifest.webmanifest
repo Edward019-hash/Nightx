@@ -1,9 +1,9 @@
 {
-  "name": "NightX-Store",
+  "name": "NightX-Store · Tienda y POS",
   "short_name": "NightX-Store",
-  "description": "Libros digitales, software, plantillas, impresiones y servicios. Pedidos por WhatsApp.",
+  "description": "Libros digitales, software, plantillas, impresiones y servicios personalizados. Pedidos por WhatsApp, precios en MXN y USD.",
   "lang": "es-MX",
-  "start_url": "./index.html",
+  "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
