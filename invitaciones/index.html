@@ -154,6 +154,12 @@ body[data-theme="light"] .phone{border-color:#2b2027}
 .music-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:12px;background:#000;display:block}
 .music-note{display:block;margin-top:8px;opacity:.78;font-size:.78rem;line-height:1.45}
 .music-note a{color:inherit;font-weight:800}
+.video-wrap{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-top:10px}
+.video-wrap iframe,.video-wrap video{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
+.video-wrap video{object-fit:contain}
+.video-wm{position:absolute;inset:0;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:center;overflow:hidden}
+.video-wm span{font-weight:800;font-size:.95rem;letter-spacing:.08em;opacity:.55;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);padding:22px 6px;white-space:nowrap;transform:rotate(-24deg)}
+.video-note{display:block;margin-top:10px;font-size:.82rem;line-height:1.5;opacity:.9}
 .music-status{margin-top:8px;line-height:1.55;font-size:.9rem;word-break:break-word}
 .music-status.ok{color:var(--ok);font-weight:700}
 .music-status.warn-txt{color:var(--gold);font-weight:700}
@@ -426,9 +432,9 @@ const LEVELS=[
 {id:"visual",name:"Visual",desc:"La esencial, hermosa y directa.",features:["Portada / sobre animado","Nombres, fecha, hora y lugar","Foto principal","Ubicación en mapa","Confirmar por WhatsApp","Link para compartir"]},
 {id:"sonora",name:"Sonora",desc:"Con música y todos los detalles.",features:["Todo lo Visual","Música de fondo: tu link de YouTube, Spotify o tu MP3","Cuenta regresiva","Galería hasta 6 fotos","Itinerario del evento","Vestimenta y mesa de regalos"]},
 {id:"interactiva",name:"Interactiva",desc:"La experiencia completa para invitados.",features:["Todo lo Sonora","Galería hasta 12 fotos","Historia / sección especial","Confirmación con invitados","Buzón de deseos","Efectos al abrir y deslizar","QR de la invitación"]},
-{id:"total",name:"Experiencia Total",desc:"Diseño a medida, sin límites.",features:["Todo lo Interactiva","Diseño temático a medida","Mini juego o experiencia especial","Video de invitación","Link personalizado por invitado","Pase QR por invitado","Prioridad de entrega"]}];
+{id:"total",name:"Experiencia Total",desc:"Diseño a medida, sin límites.",features:["Todo lo Interactiva","Diseño temático a medida","Mini juego o experiencia especial","Video dentro de tu invitación (tu link o tu archivo)","Link personalizado por invitado","Pase QR por invitado","Prioridad de entrega"]}];
 const EXTRAS=[
-{id:"video",name:"Video invitación",desc:"Versión en video para estados y redes."},
+{id:"video",name:"Video invitación",desc:"Tu video se ve y se reproduce dentro de la invitación (link de YouTube o tu archivo). Incluido en Experiencia Total; también sirve para estados y redes."},
 {id:"cancion",name:"Canción personalizada",desc:"Te buscamos o preparamos tu canción si no tienes el link o el MP3."},
 {id:"galeria",name:"Galería extra",desc:"Más fotos de las incluidas."},
 {id:"linkinv",name:"Link por invitado",desc:"Cada invitado ve su nombre."},
@@ -650,6 +656,119 @@ function musicBoxHtml(d,tpl,colors){
   +((m.note||openLink)?'<small class="music-note">'+esc(m.note||"")+openLink+'</small>':"")
   +'</div>';
 }
+
+/* ===== Video dentro de la invitación (link YouTube/Vimeo/MP4 o archivo subido) =====
+   Incluido en Experiencia Total; en Visual/Sonora/Interactiva es el extra "video".
+   Si ponen video sin incluirlo ni agregar el extra, la vista previa lo muestra
+   con marca de agua sobre el video; en el original limpio solo entra si está
+   incluido o pagado como extra. El archivo subido se reproduce en este
+   dispositivo (object URL) y el cliente lo adjunta por WhatsApp; el link sí
+   viaja en el pedido y en el original. */
+const VIDEO_MAX_MB=50;
+let localVideoObjectUrl="",localVideoObjectName="";
+function parseVideoLink(raw){
+ raw=String(raw||"").trim();if(!raw)return null;
+ let u;try{u=new URL(raw)}catch(e){return{type:"invalid",url:raw,reason:"formato"}}
+ if(u.protocol!=="https:"&&u.protocol!=="http:")return{type:"invalid",url:raw,reason:"formato"};
+ const host=u.hostname.toLowerCase().replace(/^www\./,"").replace(/^m\./,"");
+ if(host==="youtube.com"||host==="youtube-nocookie.com"||host.endsWith(".youtube.com")){
+  let id=u.searchParams.get("v")||"";
+  const m=u.pathname.match(/^\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);
+  if(m)id=m[1];
+  if(/^[A-Za-z0-9_-]{6,}$/.test(id))return{type:"youtube",id,url:raw};
+  return{type:"invalid",url:raw,reason:"youtube"};
+ }
+ if(host==="youtu.be"){
+  const id=u.pathname.split("/").filter(Boolean)[0]||"";
+  if(/^[A-Za-z0-9_-]{6,}$/.test(id))return{type:"youtube",id,url:raw};
+  return{type:"invalid",url:raw,reason:"youtube"};
+ }
+ if(host==="vimeo.com"||host==="player.vimeo.com"){
+  const m=u.pathname.match(/(\d{6,})/);
+  if(m)return{type:"vimeo",id:m[1],url:raw};
+  return{type:"invalid",url:raw,reason:"vimeo"};
+ }
+ if(/\.(mp4|webm|m4v)$/i.test(u.pathname))return{type:"file",src:raw,url:raw};
+ return{type:"invalid",url:raw,reason:"formato"};
+}
+function videoEntitled(d){return !!d&&(d.level==="total"||!!(d.extras&&d.extras.video))}
+function videoOf(d){
+ d=d||{};
+ if(d.videoDataUrl&&/^data:video\//.test(d.videoDataUrl))
+  return{type:"file",src:d.videoDataUrl,uploadName:d.videoUploadName||""};
+ const info=parseVideoLink(d.videoLink);
+ if(info&&info.type!=="invalid")return info;
+ if(d.videoUploadName&&localVideoObjectUrl&&localVideoObjectName===d.videoUploadName)
+  return{type:"file",src:localVideoObjectUrl,uploadName:d.videoUploadName};
+ return null;
+}
+function hasVideo(d){return !!(d&&(String(d.videoLink||"").trim()||d.videoUploadName||d.videoDataUrl))}
+function videoLinkStatus(raw,d){
+ const info=parseVideoLink(raw);
+ const price=money((S().extraPrices||{}).video||199);
+ const rule=d&&d.level==="total"?" Está incluido en tu Experiencia Total, sin costo extra."
+  :d&&d.extras&&d.extras.video?" Ya agregaste el extra, se ve limpio en tu vista previa."
+  :" En tu nivel es el extra Video invitación (+"+price+"): sin agregarlo se ve con marca de agua en la vista previa.";
+ if(!info){
+  if(d&&d.videoUploadName){
+   if(localVideoObjectUrl&&localVideoObjectName===d.videoUploadName)
+    return{state:"ok",info,text:"✅ Video subido: “"+d.videoUploadName+"”. Se reproduce en tu vista previa; al pedir por WhatsApp adjunta también el video en el chat para el original."+rule};
+   return{state:"warn",info,text:"🎬 Video registrado: “"+d.videoUploadName+"”. Al recargar la página el archivo ya no se puede reproducir aquí: vuelve a subirlo para verlo en la vista previa, y adjúntalo en el chat de WhatsApp para el original."+rule};
+  }
+  return{state:"empty",info,text:"Sin video: pega el link de tu video o sube tu archivo y se verá dentro de tu invitación."+rule};
+ }
+ if(info.type==="invalid"){
+  const text=info.reason==="youtube"?"❌ Ese link de YouTube no trae el video. Copia el link completo (youtube.com/watch?v=…, youtu.be/… o el de Compartir)."
+   :info.reason==="vimeo"?"❌ Ese link de Vimeo no trae el video. Copia el link completo del video."
+   :"❌ Eso no se puede reproducir dentro de la invitación. Pega un link de YouTube o Vimeo, o un link directo .mp4/.webm, o sube tu archivo de video.";
+  return{state:"error",info,text};
+ }
+ const notes={youtube:"✅ Video de YouTube detectado: se verá y reproducirá dentro de tu invitación. Ojo: algunos videos no permiten incrustarse en otras páginas; si pasa, sube tu archivo.",
+  vimeo:"✅ Video de Vimeo detectado: se verá y reproducirá dentro de tu invitación.",
+  file:"✅ Link directo de video detectado: se verá y reproducirá dentro de tu invitación."};
+ return{state:"ok",info,text:notes[info.type]+rule};
+}
+function videoSummary(d){
+ if(!hasVideo(d))return"Video: sin video";
+ const info=parseVideoLink(d.videoLink);
+ const rule=d.level==="total"?"incluido en Experiencia Total"
+  :d.extras&&d.extras.video?"extra Video invitación agregado (+"+money((S().extraPrices||{}).video||199)+")"
+  :"SIN extra: en la vista previa se ve con marca de agua; cobrar el extra o subir a Experiencia Total para el original";
+ if(info&&info.type!=="invalid")return"🎬 Video: "+info.url+" ("+rule+")";
+ if(d.videoUploadName)return"🎬 Video: archivo subido por el cliente ("+d.videoUploadName+") — te lo adjunta en este chat de WhatsApp ("+rule+")";
+ return"🎬 Video: link por revisar ("+String(d.videoLink||"").trim()+") ("+rule+")";
+}
+function videoSectionHtml(d,opts){
+ opts=opts||{};
+ const v=videoOf(d);
+ if(!v)return"";
+ const entitled=videoEntitled(d);
+ if(!entitled&&!opts.watermark)return""; /* original limpio: solo si está incluido/pagado */
+ const player=v.type==="youtube"
+  ?'<iframe src="https://www.youtube-nocookie.com/embed/'+esc(v.id)+'?rel=0&playsinline=1" title="Video de la invitación" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'
+  :v.type==="vimeo"
+  ?'<iframe src="https://player.vimeo.com/video/'+esc(v.id)+'" title="Video de la invitación" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+  :'<video controls playsinline preload="metadata" src="'+esc(v.src)+'"></video>';
+ const wm=!entitled
+  ?'<div class="video-wm" aria-hidden="true"><span>NightX · Vista previa</span><span>NightX · Vista previa</span><span>NightX · Vista previa</span><span>NightX · Vista previa</span></div>'
+  :"";
+ const note=!entitled
+  ?'<small class="video-note">🎬 Así se vería tu video, con marca de agua. Agrega el extra <b>Video invitación (+'+money((S().extraPrices||{}).video||199)+')</b> en Extras —o elige Experiencia Total, donde ya viene incluido— y se quita la marca.</small>'
+  :"";
+ return '<div class="sec"><h4>Nuestro video</h4><div class="video-wrap">'+player+wm+'</div>'+note+'</div>';
+}
+function readVideoUpload(file){
+ const ext=fileExt(file.name);
+ if(!["mp4","webm","m4v","mov"].includes(ext)&&!String(file.type||"").startsWith("video/"))
+  throw new Error("Ese archivo no es video. Sube un MP4 o WebM, o pega el link de YouTube.");
+ if(file.size>VIDEO_MAX_MB*1048576)
+  throw new Error("Tu video pesa "+fmtBytes(file.size)+" y el máximo aquí es "+VIDEO_MAX_MB+" MB. Pega mejor el link de YouTube, o mándanos el video por WhatsApp y lo ponemos nosotros.");
+ if(localVideoObjectUrl)URL.revokeObjectURL(localVideoObjectUrl);
+ localVideoObjectUrl=URL.createObjectURL(file);
+ localVideoObjectName=file.name;
+ return{name:file.name};
+}
+
 function cleanTemplateMusic(t){
  const info=parseMusicLink(t.musicLink);
  t.musicLink=info&&info.type!=="invalid"?String(t.musicLink).trim():"";
@@ -746,13 +865,14 @@ let draft=Object.assign({
  itinerary:"19:00 Recepción\n20:00 Vals\n21:00 Cena\n22:00 ¡A bailar!",
  story:"",photo:"",gallery:[],music:"Romántica suave",musicResourceId:"",
  musicLink:"",musicStart:0,musicLoop:true,musicDataUrl:"",musicUploadName:"",
+ videoLink:"",videoUploadName:"",
  extras:{},delivery:"normal",extraChanges:0,redesign:false,clientName:"",clientWa:"",notes:""
 },LS.get("nxinv_draft_v1",{}));
 if(!tplById(draft.templateId))draft.templateId=state.templates[0].id;
 let saveDraftTimer=null;
 function saveDraft(){clearTimeout(saveDraftTimer);saveDraftTimer=setTimeout(()=>{
  if(LS.set("nxinv_draft_v1",draft))return;
- const light=Object.assign({},draft,{gallery:[],photo:"",musicDataUrl:""});
+ const light=Object.assign({},draft,{gallery:[],photo:"",musicDataUrl:"",videoDataUrl:""});
  if(LS.set("nxinv_draft_v1",light))toast("Borrador guardado sin fotos ni audio subido (muy pesado para este navegador); tu link de música sí quedó guardado.");
  else toast("Este navegador no pudo guardar el borrador; tu pedido igual se puede mandar por WhatsApp.");
 },350)}
@@ -764,7 +884,9 @@ function quote(d){
   const cp=d.level==="total"?0:(S().customDesignPrice!=null?S().customDesignPrice:150);
   lines.push(["Diseño nuevo / tema personalizado"+(d.level==="total"?" (incluido en Experiencia Total)":""),cp]);total+=cp;
  }else if(tpl&&tpl.extra>0){lines.push(["Diseño "+tpl.name,tpl.extra]);total+=tpl.extra}
- EXTRAS.forEach(x=>{if(d.extras&&d.extras[x.id]){const p=S().extraPrices[x.id]||0;lines.push([x.name,p]);total+=p}});
+ EXTRAS.forEach(x=>{if(d.extras&&d.extras[x.id]){
+  if(x.id==="video"&&d.level==="total"){lines.push([x.name+" (incluido en Experiencia Total)",0]);return}
+  const p=S().extraPrices[x.id]||0;lines.push([x.name,p]);total+=p}});
  const dp=S().deliveryPrices[d.delivery]||0;
  const dname={normal:"Entrega normal (2–4 días)",urgente:"Entrega urgente 24 h",expres:"Entrega exprés mismo día"}[d.delivery];
  lines.push([dname,dp]);total+=dp;
@@ -962,6 +1084,7 @@ function invitationHtml(d,opts){
  ${lvl>=1&&d.dress?`<div class="sec"><h4>Código de vestimenta</h4><p>${esc(d.dress)}</p></div>`:""}
  ${lvl>=1&&d.gifts?`<div class="sec"><h4>Mesa de regalos</h4><p>${esc(d.gifts)}</p></div>`:""}
  ${lvl>=2&&d.story?`<div class="sec"><h4>Nuestra historia</h4><p>${esc(d.story)}</p></div>`:""}
+ ${videoSectionHtml(d,opts)}
  ${gal.length?`<div class="sec"><h4>Galería</h4><div class="gallery">${gal.map(g=>`<img src="${esc(g)}" alt="Foto de galería">`).join("")}</div></div>`:""}
  ${lvl>=3?`<div class="sec"><h4>Experiencia especial</h4><p>Toca 5 ${d.event==="infantil"?"estrellas":"corazones"} para desbloquear un mensaje.</p>
    <p style="font-size:1.8rem"><button data-hearts data-icon="${d.event==="infantil"?"★":"♡"}" style="background:none;border:none;font-size:1.8rem;min-height:48px;cursor:pointer;color:inherit">${d.event==="infantil"?"☆":"♡"}</button>
@@ -1236,7 +1359,7 @@ function openExample(id){
  const det=EVENT_DETAILS[t.event]||EVENT_DETAILS.otro;
  const sample=Object.assign({},draft,det,{event:t.event,templateId:id,level:"interactiva",
   names:t.sample||ev.sample,phrase:t.phrase||ev.phrase,photo:"",gallery:[],organizerWa:"",
-  musicLink:"",musicDataUrl:"",musicUploadName:"",musicResourceId:t.musicResourceId||"",
+  musicLink:"",musicDataUrl:"",musicUploadName:"",videoLink:"",videoUploadName:"",musicResourceId:t.musicResourceId||"",
   date:draft.date||new Date(Date.now()+45*86400000).toISOString().slice(0,10)});
  openModal(`<div class="modal-head"><h3>${esc(t.name)}</h3><button class="small" data-close>✕ Cerrar</button></div>
   <p class="muted">${esc(evLabel(t.event))}${t.theme?" · Tema: "+esc(t.theme):""} · ${esc(t.style)} · ${esc(t.font)} · ${esc(t.ornament)} · ${esc(t.finish)}${t.extra>0?" · +"+money(t.extra):""}</p>
@@ -1258,6 +1381,7 @@ let customDraft=Object.assign({
  colors:"",level:"interactiva",extras:{},delivery:"normal",
  referenceLink:"",referencePhoto:"",referenceName:"",
  musicLink:"",musicStart:0,musicLoop:true,musicDataUrl:"",musicUploadName:"",
+ videoLink:"",videoUploadName:"",
  clientName:"",clientWa:"",organizerWa:"",notes:""
 },LS.get("nxinv_custom_v1",{}));
 customDraft.referencePhoto="";customDraft.referenceName="";customDraft.musicDataUrl="";
@@ -1274,6 +1398,13 @@ function customMusicStatus(){
  box.className="music-status "+(st.state==="ok"?"ok":st.state==="warn"?"warn-txt":st.state==="error"?"err":"muted");
  box.textContent=st.text;
  const del=$("#cu-music-del");if(del)del.classList.toggle("hidden",!(customDraft.musicLink||customDraft.musicDataUrl));
+}
+function customVideoStatus(){
+ const box=$("#cu-video-status");if(!box)return;
+ const st=videoLinkStatus(customDraft.videoLink,customDraft);
+ box.className="music-status "+(st.state==="ok"?"ok":st.state==="warn"?"warn-txt":st.state==="error"?"err":"muted");
+ box.textContent=st.text;
+ const del=$("#cu-video-del");if(del)del.classList.toggle("hidden",!(customDraft.videoLink||customDraft.videoUploadName));
 }
 const ART_HINTS=[
  [["arana","superheroe","heroe","capa","escudo","spiderman","spider","batman","superman","marvel","avengers"],"heroe"],
@@ -1339,6 +1470,8 @@ function buildCustomData(c){
   c.referencePhoto?"Trae foto de referencia: la adjunta en el chat de WhatsApp (solo para su pedido).":"",
   c.musicLink?"Música que quiere: "+c.musicLink:"",
   c.musicUploadName?"Música: audio subido por el cliente ("+c.musicUploadName+"), lo adjunta en WhatsApp.":"",
+  c.videoLink?"Video que quiere: "+c.videoLink:"",
+  c.videoUploadName?"Video: archivo subido por el cliente ("+c.videoUploadName+"), lo adjunta en WhatsApp.":"",
   c.notes?"Idea/notas: "+c.notes:""
  ].filter(Boolean).join("\n");
  return{event:c.event,templateId:base.id,level:c.level,
@@ -1348,11 +1481,13 @@ function buildCustomData(c){
   itinerary:det.itinerary,story:"",photo:"",gallery:[],music:det.music,musicResourceId:"",
   musicLink:c.musicLink||"",musicStart:clampMusicStart(c.musicStart),musicLoop:c.musicLoop!==false,
   musicDataUrl:c.musicDataUrl||"",musicUploadName:c.musicUploadName||"",
+  videoLink:c.videoLink||"",videoUploadName:c.videoUploadName||"",
   extras:Object.assign({},c.extras||{}),delivery:c.delivery||"normal",
   extraChanges:0,redesign:false,clientName:c.clientName||"",clientWa:c.clientWa||"",
   notes,customDesign:true,
   customRequest:{theme:c.theme||"",colors:c.colors||"",referenceLink:c.referenceLink||"",
    musicLink:c.musicLink||"",musicUploadName:c.musicUploadName||"",
+   videoLink:c.videoLink||"",videoUploadName:c.videoUploadName||"",
    hasReferencePhoto:!!c.referencePhoto,baseTemplateId:base.id,baseTemplateName:base.name}};
 }
 function renderCustomQuote(){
@@ -1366,9 +1501,10 @@ function renderCustomQuote(){
   <div class="row"><span>Al entregar tu original</span><b>${money(q.rest)}</b></div>
   <p class="muted" id="cu-base">Punto de partida más parecido en el catálogo: <b>${esc(base.name)}</b>${base.theme?" · "+esc(base.theme):""}. Tu diseño final se hace a tu tema${customDraft.theme?": <b>"+esc(customDraft.theme)+"</b>":""}.</p>
   <p class="muted" style="word-break:break-all">♪ ${esc(musicSummary(d))}</p>
+  ${hasVideo(d)?`<p class="muted" style="word-break:break-all">${esc(videoSummary(d))}</p>`:""}
   <button class="primary" id="cu-send" style="width:100%">💬 Pedir mi tema por WhatsApp ${esc(S().whatsapp)}</button>
   <button id="cu-copy" style="width:100%;margin-top:8px">Copiar código de mi solicitud</button>
-  <p class="muted">Al abrirse WhatsApp, adjunta ahí tu foto de referencia${customDraft.musicUploadName?" y tu audio":""} si elegiste: la página no puede adjuntarlos sola.</p>
+  <p class="muted">Al abrirse WhatsApp, adjunta ahí tu foto de referencia${customDraft.musicUploadName?", tu audio":""}${customDraft.videoUploadName?" y tu video":""} si elegiste: la página no puede adjuntarlos sola.</p>
  </div>`;
  $("#cu-send").onclick=sendCustomRequest;
  $("#cu-copy").onclick=async()=>{
@@ -1413,7 +1549,7 @@ function renderCustomTheme(){
  </div>
  <div class="extras" style="margin-top:10px">${EXTRAS.map(x=>`
   <label class="check"><input type="checkbox" data-cu-extra="${x.id}" ${c.extras[x.id]?"checked":""}>
-  <span><b>${x.name} +${money(S().extraPrices[x.id])}</b><small>${x.desc}</small></span></label>`).join("")}</div>
+  <span><b>${x.name} ${x.id==="video"&&c.level==="total"?"· incluido en tu nivel":"+"+money(S().extraPrices[x.id])}</b><small>${x.desc}</small></span></label>`).join("")}</div>
  <h3>4 · ♪ Tu música: pon la canción que quieras</h3>
  <label for="cu-music-link">Link de tu canción (YouTube, YouTube Music, Spotify, SoundCloud o link directo de audio)</label>
  <input id="cu-music-link" type="url" inputmode="url" value="${esc(c.musicLink||"")}" placeholder="Ej. https://www.youtube.com/watch?v=… o https://open.spotify.com/track/…">
@@ -1431,6 +1567,17 @@ function renderCustomTheme(){
   <div><button type="button" id="cu-music-del" class="hidden" style="margin-top:34px">Quitar mi link / audio</button></div>
  </div>
  <p class="muted">Suena al abrir el sobre, con pausa y volumen, en Sonora, Interactiva y Experiencia Total. Algunos videos de YouTube no permiten incrustarse y Spotify puede sonar solo 30 segundos sin Premium; la alternativa segura es subir el MP3 o mandárnoslo por WhatsApp.</p>
+ <h3>🎬 Tu video: ponlo dentro de tu invitación</h3>
+ <label for="cu-video-link">Link de tu video (YouTube, Vimeo o link directo .mp4/.webm)</label>
+ <input id="cu-video-link" type="url" inputmode="url" value="${esc(c.videoLink||"")}" placeholder="Ej. https://www.youtube.com/watch?v=… o https://youtu.be/…">
+ <div id="cu-video-status" class="music-status muted" role="status"></div>
+ <div class="two" style="margin-top:4px">
+  <div><label for="cu-video-file">O sube tu video (MP4/WebM, máx. 50 MB)</label>
+   <input id="cu-video-file" type="file" accept="video/mp4,video/webm,video/*,.mp4,.webm,.m4v,.mov">
+   ${c.videoUploadName?`<small>🎬 ${esc(c.videoUploadName)}</small>`:""}</div>
+  <div><button type="button" id="cu-video-del" class="hidden" style="margin-top:34px">Quitar mi video</button></div>
+ </div>
+ <p class="muted">Tu video se verá y reproducirá en su propia sección de la invitación. Viene <b>incluido en Experiencia Total</b>; en Visual, Sonora e Interactiva es el extra <b>Video invitación</b> de arriba: sin agregarlo, en tu vista previa se ve con marca de agua. Si subes el archivo, adjúntalo también en el chat de WhatsApp para el original.</p>
  <h3>5 · Foto o referencia (opcional)</h3>
  <div class="two">
   <div><label for="cu-ref">Foto de referencia</label><input id="cu-ref" type="file" accept="image/*">
@@ -1451,7 +1598,7 @@ function renderCustomTheme(){
  bind("#cu-venue","venue");bind("#cu-address","address");bind("#cu-ref-link","referenceLink");
  bind("#cu-client","clientName");bind("#cu-clientwa","clientWa");bind("#cu-orgwa","organizerWa");
  $("#cu-event").onchange=e=>{customDraft.event=e.target.value;saveCustomDraft();renderCustomQuote()};
- $("#cu-level").onchange=e=>{customDraft.level=e.target.value;saveCustomDraft();customMusicStatus();renderCustomQuote()};
+ $("#cu-level").onchange=e=>{customDraft.level=e.target.value;saveCustomDraft();renderCustomTheme()};
  $("#cu-music-link").oninput=e=>{
   customDraft.musicLink=e.target.value;
   if(customDraft.musicLink.trim()){customDraft.musicDataUrl="";customDraft.musicUploadName=""}
@@ -1472,8 +1619,27 @@ function renderCustomTheme(){
   customDraft.musicLink="";customDraft.musicDataUrl="";customDraft.musicUploadName="";
   saveCustomDraft();renderCustomTheme();toast("Música personalizada quitada.");
  };
+ $("#cu-video-link").oninput=e=>{
+  customDraft.videoLink=e.target.value;
+  if(customDraft.videoLink.trim())customDraft.videoUploadName="";
+  saveCustomDraft();customVideoStatus();renderCustomQuote();
+ };
+ $("#cu-video-file").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+   const up=readVideoUpload(f);
+   customDraft.videoUploadName=up.name;customDraft.videoLink="";
+   saveCustomDraft();renderCustomTheme();
+   toast("🎬 Tu video quedó listo. Recuerda adjuntarlo también en el chat de WhatsApp.");
+  }catch(err){toast(err.message)}
+ };
+ $("#cu-video-del").onclick=()=>{
+  customDraft.videoLink="";customDraft.videoUploadName="";
+  if(localVideoObjectUrl){URL.revokeObjectURL(localVideoObjectUrl);localVideoObjectUrl="";localVideoObjectName=""}
+  saveCustomDraft();renderCustomTheme();toast("Video quitado.");
+ };
  $("#cu-delivery").onchange=e=>{customDraft.delivery=e.target.value;saveCustomDraft();renderCustomQuote()};
- $$("[data-cu-extra]").forEach(ch=>ch.onchange=()=>{customDraft.extras[ch.dataset.cuExtra]=ch.checked;saveCustomDraft();renderCustomQuote()});
+ $$("[data-cu-extra]").forEach(ch=>ch.onchange=()=>{customDraft.extras[ch.dataset.cuExtra]=ch.checked;saveCustomDraft();customVideoStatus();renderCustomQuote()});
  $("#cu-ref").onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   customDraft.referencePhoto=await compressImage(f,900);
@@ -1481,7 +1647,7 @@ function renderCustomTheme(){
   toast("Referencia lista. Recuerda adjuntarla también en el chat de WhatsApp.");
  };
  const rd=$("#cu-ref-del");if(rd)rd.onclick=()=>{customDraft.referencePhoto="";customDraft.referenceName="";renderCustomTheme();renderCustomQuote()};
- customMusicStatus();
+ customMusicStatus();customVideoStatus();
  renderCustomQuote();
 }
 function sendCustomRequest(){
@@ -1493,6 +1659,8 @@ function sendCustomRequest(){
  else if(String(c.clientWa).replace(/\D/g,"").length<10)missing.push(["cu-clientwa","Pon tu WhatsApp de 10 dígitos."]);
  else if(!c.musicDataUrl&&musicLinkStatus(c.musicLink,c.level).state==="error")
   missing.push(["cu-music-link",musicLinkStatus(c.musicLink,c.level).text]);
+ else if(videoLinkStatus(c.videoLink,c).state==="error")
+  missing.push(["cu-video-link",videoLinkStatus(c.videoLink,c).text]);
  if(missing.length){
   toast(missing[0][1]);
   const el=document.getElementById(missing[0][0]);
@@ -1512,11 +1680,13 @@ function sendCustomRequest(){
  c.colors?"• Colores: "+c.colors:"",
  "• Nivel: "+LEVELS[levelIdx(c.level)].name,
  "• "+musicSummary(d),
+ hasVideo(d)?"• "+videoSummary(d):"",
  "• Extras: "+extras,
  "• Entrega: "+({normal:"Normal 2–4 días",urgente:"Urgente 24 h",expres:"Exprés mismo día"}[c.delivery]),
  c.referenceLink?"• Referencia: "+c.referenceLink:"",
  c.referencePhoto?"• Te adjunto mi foto de referencia en este chat (solo para mi pedido).":"",
  c.musicUploadName?"• Te adjunto mi audio ("+c.musicUploadName+") en este chat para la música.":"",
+ c.videoUploadName?"• Te adjunto mi video ("+c.videoUploadName+") en este chat para ponerlo en la invitación.":"",
  c.notes?"• Mi idea: "+c.notes:"",
  "• Diseño parecido del catálogo: "+base.name+(base.theme?" ("+base.theme+")":""),
  "",
@@ -1576,6 +1746,13 @@ function builderMusicStatus(){
  box.textContent=st.text;
  const del=$("#b-music-del");if(del)del.classList.toggle("hidden",!(draft.musicLink||draft.musicDataUrl));
 }
+function builderVideoStatus(){
+ const box=$("#b-video-status");if(!box)return;
+ const st=videoLinkStatus(draft.videoLink,draft);
+ box.className="music-status "+(st.state==="ok"?"ok":st.state==="warn"?"warn-txt":st.state==="error"?"err":"muted");
+ box.textContent=st.text;
+ const del=$("#b-video-del");if(del)del.classList.toggle("hidden",!(draft.videoLink||draft.videoUploadName));
+}
 function renderBuilder(){
  const d=draft;
  const tplOptions=state.templates.filter(t=>t.event===d.event)
@@ -1626,6 +1803,17 @@ function renderBuilder(){
   <div><button type="button" id="b-music-del" class="hidden" style="margin-top:34px">Quitar mi link / audio</button></div>
  </div>
  <p class="muted">Tu canción suena al abrir el sobre, con botón de pausa y volumen, en los niveles Sonora, Interactiva y Experiencia Total. Pruébala en la vista previa: abre el sobre. Algunos videos de YouTube no permiten incrustarse y Spotify puede sonar solo 30 segundos sin Premium; la alternativa segura es subir el MP3 aquí o mandárnoslo por WhatsApp.</p>
+ <h3>🎬 Tu video: ponlo dentro de tu invitación</h3>
+ <label for="b-video-link">Link de tu video (YouTube, Vimeo o link directo .mp4/.webm)</label>
+ <input id="b-video-link" type="url" inputmode="url" value="${esc(d.videoLink||"")}" placeholder="Ej. https://www.youtube.com/watch?v=… o https://youtu.be/…">
+ <div id="b-video-status" class="music-status muted" role="status"></div>
+ <div class="two" style="margin-top:4px">
+  <div><label for="b-video-file">O sube tu video (MP4/WebM, máx. 50 MB)</label>
+   <input id="b-video-file" type="file" accept="video/mp4,video/webm,video/*,.mp4,.webm,.m4v,.mov">
+   ${d.videoUploadName?`<small>🎬 ${esc(d.videoUploadName)}</small>`:""}</div>
+  <div><button type="button" id="b-video-del" class="hidden" style="margin-top:34px">Quitar mi video</button></div>
+ </div>
+ <p class="muted">Tu video se ve y se reproduce en su propia sección de la invitación, en la vista previa de al lado. Viene <b>incluido en Experiencia Total</b>; en Visual, Sonora e Interactiva es el extra <b>Video invitación</b> de la sección Extras: si lo pones sin agregar el extra, se ve con marca de agua y al agregarlo se quita. Si subes el archivo, al pedir por WhatsApp adjúntalo también en el chat para el original.</p>
  <div class="two">
   <div><label for="b-dress">Vestimenta</label><input id="b-dress" value="${esc(d.dress)}"></div>
   <div><label for="b-gifts">Mesa de regalos</label><input id="b-gifts" value="${esc(d.gifts)}"></div>
@@ -1644,7 +1832,7 @@ function renderBuilder(){
  <h3>4 · Extras</h3>
  <div class="extras">${EXTRAS.map(x=>`
   <label class="check"><input type="checkbox" data-extra="${x.id}" ${d.extras[x.id]?"checked":""}>
-  <span><b>${x.name} +${money(S().extraPrices[x.id])}</b><small>${x.desc}</small></span></label>`).join("")}</div>
+  <span><b>${x.name} ${x.id==="video"&&d.level==="total"?"· incluido en tu nivel":"+"+money(S().extraPrices[x.id])}</b><small>${x.desc}</small></span></label>`).join("")}</div>
  <div class="two" style="margin-top:12px">
   <div><label for="b-changes">Cambios extra (incluye 2 gratis)</label>
    <input id="b-changes" type="number" min="0" max="20" value="${d.extraChanges||0}"></div>
@@ -1700,6 +1888,28 @@ function renderBuilder(){
   draft.musicLink="";draft.musicDataUrl="";draft.musicUploadName="";
   saveDraft();renderBuilder();renderPreview();renderQuote();toast("Música personalizada quitada; suena la incluida.");
  };
+ let videoPreviewTimer=null;
+ const videoChanged=()=>{saveDraft();builderVideoStatus();clearTimeout(videoPreviewTimer);
+  videoPreviewTimer=setTimeout(()=>{renderPreview();renderQuote()},500)};
+ $("#b-video-link").oninput=e=>{
+  draft.videoLink=e.target.value;
+  if(draft.videoLink.trim())draft.videoUploadName="";
+  videoChanged();
+ };
+ $("#b-video-file").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+   const up=readVideoUpload(f);
+   draft.videoUploadName=up.name;draft.videoLink="";
+   saveDraft();renderBuilder();renderPreview();renderQuote();
+   toast("🎬 Tu video quedó en la vista previa. Recuerda adjuntarlo también en el chat de WhatsApp.");
+  }catch(err){toast(err.message)}
+ };
+ $("#b-video-del").onclick=()=>{
+  draft.videoLink="";draft.videoUploadName="";
+  if(localVideoObjectUrl){URL.revokeObjectURL(localVideoObjectUrl);localVideoObjectUrl="";localVideoObjectName=""}
+  saveDraft();renderBuilder();renderPreview();renderQuote();toast("Video quitado de tu invitación.");
+ };
  $("#b-event").onchange=e=>{
   draft.event=e.target.value;
   const first=state.templates.find(t=>t.event===draft.event);
@@ -1707,8 +1917,8 @@ function renderBuilder(){
   saveDraft();renderBuilder();renderPreview();renderQuote();
  };
  $("#b-template").onchange=e=>{draft.templateId=e.target.value;applySample(tplById(e.target.value));saveDraft();renderBuilder();renderPreview();renderQuote()};
- $$("input[name=b-level]").forEach(r=>r.onchange=()=>{draft.level=r.value;saveDraft();renderLevels();builderMusicStatus();renderPreview();renderQuote()});
- $$("[data-extra]").forEach(c=>c.onchange=()=>{draft.extras[c.dataset.extra]=c.checked;saveDraft();renderQuote()});
+ $$("input[name=b-level]").forEach(r=>r.onchange=()=>{draft.level=r.value;saveDraft();renderLevels();renderBuilder();renderPreview();renderQuote()});
+ $$("[data-extra]").forEach(c=>c.onchange=()=>{draft.extras[c.dataset.extra]=c.checked;saveDraft();builderVideoStatus();renderPreview();renderQuote()});
  $$("input[name=b-delivery]").forEach(r=>r.onchange=()=>{draft.delivery=r.value;saveDraft();renderQuote()});
  $("#b-changes").oninput=e=>{draft.extraChanges=Math.max(0,+e.target.value||0);saveDraft();renderQuote()};
  $("#b-redesign").onchange=e=>{draft.redesign=e.target.checked;saveDraft();renderQuote()};
@@ -1727,14 +1937,14 @@ function renderBuilder(){
  const gd=$("#b-gallery-del");if(gd)gd.onclick=()=>{draft.gallery=[];saveDraft();renderBuilder();renderPreview()};
  $("#b-clear").onclick=()=>{
   LS.del("nxinv_draft_v1");
-  draft=Object.assign({},draft,{names:"",phrase:"",date:"",venue:"",address:"",maps:"",organizerWa:"",story:"",photo:"",gallery:[],musicLink:"",musicStart:0,musicLoop:true,musicDataUrl:"",musicUploadName:"",extras:{},extraChanges:0,redesign:false,clientName:"",clientWa:"",notes:""});
+  draft=Object.assign({},draft,{names:"",phrase:"",date:"",venue:"",address:"",maps:"",organizerWa:"",story:"",photo:"",gallery:[],musicLink:"",musicStart:0,musicLoop:true,musicDataUrl:"",musicUploadName:"",videoLink:"",videoUploadName:"",extras:{},extraChanges:0,redesign:false,clientName:"",clientWa:"",notes:""});
   renderBuilder();renderPreview();renderQuote();toast("Borrador borrado.");
  };
  $("#b-code").onclick=async()=>{
   await navigator.clipboard.writeText(orderCode(draft));
   toast("Código de pedido copiado. Pégalo en el WhatsApp si te lo piden.");
  };
- dateWarn();builderMusicStatus();
+ dateWarn();builderMusicStatus();builderVideoStatus();
 }
 function dateWarn(){
  const box=$("#date-warn");if(!box)return;
@@ -1751,7 +1961,7 @@ function renderPreview(){
  bindInvitation(phone,draft);
 }
 function orderCode(d){
- const clean=Object.assign({},d);delete clean.photo;delete clean.gallery;delete clean.referencePhoto;delete clean.musicDataUrl;
+ const clean=Object.assign({},d);delete clean.photo;delete clean.gallery;delete clean.referencePhoto;delete clean.musicDataUrl;delete clean.videoDataUrl;
  return "NXINV-"+b64urlEncode(JSON.stringify(clean));
 }
 function renderQuote(){
@@ -1765,6 +1975,7 @@ function renderQuote(){
   <div class="row"><span>Al entregar tu original</span><b>${money(q.rest)}</b></div>
   <p class="muted">Diseño: ${esc(tpl.name)} · Incluye 2 cambios. La vista previa lleva marca de agua; el original limpio se entrega al liquidar.</p>
   <p class="muted" style="word-break:break-all">♪ ${esc(musicSummary(draft))}</p>
+  ${hasVideo(draft)?`<p class="muted" style="word-break:break-all">${esc(videoSummary(draft))}</p>`:""}
   <button class="primary" id="btn-order" style="width:100%">💬 Pedir la mía por WhatsApp</button>
   <button id="btn-save-order" style="width:100%;margin-top:8px">Guardar mi pedido en este dispositivo</button>
  </div>`;
@@ -1789,6 +2000,12 @@ function sendOrder(){
   const el=$("#b-music-link");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.focus(),400)}
   return;
  }
+ const vst=videoLinkStatus(d.videoLink,d);
+ if(vst.state==="error"){
+  toast(vst.text);
+  const el=$("#b-video-link");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>el.focus(),400)}
+  return;
+ }
  const extras=EXTRAS.filter(x=>d.extras[x.id]).map(x=>x.name).join(", ")||"ninguno";
  const msg=[
  "Hola NightX-Invitaciones 💌 Quiero pedir mi invitación:",
@@ -1801,6 +2018,7 @@ function sendOrder(){
  "• Lugar: "+(d.venue||"—")+(d.address?" · "+d.address:""),
  "• WhatsApp organizador: "+(d.organizerWa||"—"),
  "• "+musicSummary(d),
+ hasVideo(d)?"• "+videoSummary(d):"",
  "• Extras: "+extras,
  "• Entrega: "+({normal:"Normal 2–4 días",urgente:"Urgente 24 h",expres:"Exprés mismo día"}[d.delivery]),
  d.extraChanges?"• Cambios extra: "+d.extraChanges:"",
@@ -1809,7 +2027,7 @@ function sendOrder(){
  "",
  "Cotización: "+money(q.total)+" · Anticipo "+money(q.deposit),
  d.clientName?"Soy "+d.clientName+(d.clientWa?" ("+d.clientWa+")":""):"",
- "Te mando mis fotos"+(d.musicUploadName?" y mi audio ("+d.musicUploadName+")":"")+" por aquí para el original. ¡Gracias!",
+ "Te mando mis fotos"+(d.musicUploadName?", mi audio ("+d.musicUploadName+")":"")+(d.videoUploadName?" y mi video ("+d.videoUploadName+")":"")+" por aquí para el original. ¡Gracias!",
  "",
  "Código de pedido: "+orderCode(d)
  ].filter(Boolean).join("\n");
@@ -2015,7 +2233,7 @@ function ownerOrders(el){
  <thead><tr><th>Folio</th><th>Cliente / evento</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
  <tbody>${state.orders.length?state.orders.map(o=>`<tr>
   <td><b>${esc(o.folio)}</b><br><small>${new Date(o.created).toLocaleDateString("es-MX")}</small></td>
-  <td>${esc(o.clientName||o.data.clientName||"—")}<br><small>${esc(evLabel(o.data.event))} · ${esc(o.data.names||"")} · ${esc(LEVELS[levelIdx(o.data.level)]?.name||"")}</small>${o.data.customDesign?`<br><span class="badge-custom">🎨 Tema nuevo: ${esc((o.customRequest||o.data.customRequest||{}).theme||"a medida")}</span>`:""}${o.data.musicLink?`<br><small>♪ Música por link</small>`:o.data.musicUploadName?`<br><small>♪ Audio del cliente: ${esc(o.data.musicUploadName)}</small>`:""}</td>
+  <td>${esc(o.clientName||o.data.clientName||"—")}<br><small>${esc(evLabel(o.data.event))} · ${esc(o.data.names||"")} · ${esc(LEVELS[levelIdx(o.data.level)]?.name||"")}</small>${o.data.customDesign?`<br><span class="badge-custom">🎨 Tema nuevo: ${esc((o.customRequest||o.data.customRequest||{}).theme||"a medida")}</span>`:""}${o.data.musicLink?`<br><small>♪ Música por link</small>`:o.data.musicUploadName?`<br><small>♪ Audio del cliente: ${esc(o.data.musicUploadName)}</small>`:""}${o.data.videoLink?`<br><small>🎬 Video por link</small>`:o.data.videoUploadName?`<br><small>🎬 Video del cliente: ${esc(o.data.videoUploadName)}</small>`:""}</td>
   <td>${money(o.total)}<br><small>Anticipo ${money(o.deposit)}</small></td>
   <td><select data-ord-status="${o.id}">${Object.entries(ORDER_STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}</select></td>
   <td><div class="row-actions" style="margin:0">
@@ -2031,7 +2249,7 @@ function ownerOrders(el){
   try{
    const data=JSON.parse(b64urlDecode(raw.replace(/^NXINV-/,"")));
    if(!data.event||!data.level)throw new Error("datos");
-   const o=makeOrder(Object.assign({},draft,data,{photo:"",gallery:[],musicDataUrl:""}),"pendiente");
+   const o=makeOrder(Object.assign({},draft,data,{photo:"",gallery:[],musicDataUrl:"",videoDataUrl:""}),"pendiente");
    state.orders.unshift(o);saveState(true);renderOwner();toast("Pedido "+o.folio+" importado.");
   }catch(e){toast("Ese código no se pudo leer. Pide al cliente que lo copie completo.")}
  };
@@ -2100,6 +2318,16 @@ function ownerOrders(el){
     <div id="ov-music-status" class="music-status muted" role="status"></div>
     <div class="row-actions"><button class="primary" id="ov-music-save">Guardar música del pedido</button></div>
    </div>
+   <div class="notice" style="margin-bottom:14px"><b>🎬 Video de este pedido</b>
+    <p class="muted" id="ov-video-summary" style="word-break:break-all;margin:.4rem 0">${esc(videoSummary(o.data))}</p>
+    ${o.data.videoUploadName&&!o.data.videoLink?'<p class="muted">El cliente subió su video y te lo adjunta por WhatsApp. El link del original no puede llevar el archivo: súbelo a YouTube (oculto) o a un link directo .mp4 y pega aquí ese link para que se reproduzca dentro de la invitación.</p>':""}
+    <label for="ov-video-link">Link de video del original (YouTube/Vimeo/MP4)</label>
+    <input id="ov-video-link" type="url" inputmode="url" value="${esc(o.data.videoLink||"")}" placeholder="Vacío = sin video en el original">
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="ov-video-paid" ${videoEntitled(o.data)?"checked":""} ${o.data.level==="total"?"disabled":""}>
+     <span><b>Video incluido / extra pagado</b><small>${o.data.level==="total"?"Ya viene incluido en Experiencia Total.":"Si no está marcado, en la vista previa se ve con marca de agua y no entra al original limpio."}</small></span></label>
+    <div id="ov-video-status" class="music-status muted" role="status"></div>
+    <div class="row-actions"><button class="primary" id="ov-video-save">Guardar video del pedido</button></div>
+   </div>
    <div class="phone" id="ov-phone">${invitationHtml(o.data,{envelope:true,watermark:![ "pagado","entregado"].includes(o.status)})}</div>`,true);
   bindInvitation($("#modal-box"),o.data);
   const ovMusicStatus=()=>{
@@ -2123,13 +2351,37 @@ function ownerOrders(el){
    bindInvitation($("#modal-box"),o.data);
    toast("♪ Música del pedido guardada. Abre el sobre para probarla.");
   };
+  const ovVideoStatus=()=>{
+   const box=$("#ov-video-status");if(!box)return;
+   const probe=Object.assign({},o.data,{videoLink:$("#ov-video-link").value,
+    extras:Object.assign({},o.data.extras||{},{video:$("#ov-video-paid").checked})});
+   const st=videoLinkStatus(probe.videoLink,probe);
+   box.className="music-status "+(st.state==="ok"?"ok":st.state==="warn"?"warn-txt":st.state==="error"?"err":"muted");
+   box.textContent=$("#ov-video-link").value.trim()||o.data.videoUploadName?st.text:"Sin video en este pedido.";
+  };
+  $("#ov-video-link").oninput=ovVideoStatus;
+  $("#ov-video-paid").onchange=ovVideoStatus;ovVideoStatus();
+  $("#ov-video-save").onclick=()=>{
+   const link=$("#ov-video-link").value.trim();
+   const st=videoLinkStatus(link,o.data);
+   if(st.state==="error"){toast(st.text);$("#ov-video-link").focus();return}
+   o.data.videoLink=link;
+   o.data.extras=Object.assign({},o.data.extras||{});
+   if(o.data.level!=="total")o.data.extras.video=$("#ov-video-paid").checked;
+   if(link)o.data.videoUploadName="";
+   saveState(true);
+   $("#ov-video-summary").textContent=videoSummary(o.data);
+   $("#ov-phone").innerHTML=invitationHtml(o.data,{envelope:true,watermark:!["pagado","entregado"].includes(o.status)});
+   bindInvitation($("#modal-box"),o.data);
+   toast("🎬 Video del pedido guardado.");
+  };
   const ovt=$("#ov-tpl");if(ovt)ovt.onclick=()=>{closeModal();createTemplateFromOrder(o.id)};
   const ovs=$("#ov-save-tpl");if(ovs)ovs.onclick=()=>openSaveCatalogTemplate(o.id);
  });
  $$("[data-ord-original]").forEach(b=>b.onclick=()=>generateOriginal(b.dataset.ordOriginal));
 }
 function originalLink(o){
- const payload=Object.assign({},o.data);delete payload.musicDataUrl; // el MP3 subido no cabe en un link; el link de música sí viaja
+ const payload=Object.assign({},o.data);delete payload.musicDataUrl;delete payload.videoDataUrl; // el MP3/video subido no cabe en un link; los links sí viajan
  const packed={d:payload,codeHash:hashStr("nxinv-code:"+o.code),folio:o.folio};
  const base=safeHttpUrl(S().siteUrl);
  const sep=base?(base.includes("?")?"&":"?"):"";
@@ -2143,7 +2395,10 @@ async function generateOriginal(orderId){
   ${S().siteUrl?"":'<div class="warn">Configura tu <b>link público</b> en Precios y ajustes para que el link y el QR sean completos. Por ahora el link es relativo a esta página.</div>'}
   ${o.data.musicUploadName&&!o.data.musicLink?'<div class="warn">♪ Este pedido trae <b>audio subido por el cliente</b> ('+esc(o.data.musicUploadName)+') y el link no puede llevar el MP3 dentro. Para que suene en el link, abre “Ver” en el pedido y pega el link de YouTube/Spotify de esa canción; o entrega el <b>original HTML descargable</b>, que sí lleva el audio dentro.</div>':""}
   <p class="muted">Manda al cliente el link y su código de desbloqueo. Sin el código, la invitación no se abre limpia. También puedes descargar el archivo HTML original.</p>
+  ${o.data.videoUploadName&&!o.data.videoLink?'<div class="warn">🎬 Este pedido trae <b>video subido por el cliente</b> ('+esc(o.data.videoUploadName)+') y el link no puede llevar el archivo dentro. Súbelo a YouTube (oculto) o a un link directo .mp4, abre “Ver” en el pedido y pega ese link para que se reproduzca en la invitación.</div>':""}
+  ${hasVideo(o.data)&&!videoEntitled(o.data)?'<div class="warn">🎬 Este pedido trae video pero <b>sin el extra pagado</b> ni Experiencia Total: no entrará al original limpio. Abre “Ver”, marca “Video incluido / extra pagado” si ya te lo pagaron, y vuelve a generar.</div>':""}
   <p class="muted" style="word-break:break-all">♪ ${esc(musicSummary(o.data))}</p>
+  ${hasVideo(o.data)?`<p class="muted" style="word-break:break-all">${esc(videoSummary(o.data))}</p>`:""}
   <label for="orig-link">Link del original</label><textarea id="orig-link" readonly>${esc(link)}</textarea>
   <label for="orig-code">Código de desbloqueo</label><input id="orig-code" readonly value="${esc(o.code)}">
   <div id="orig-qr"></div>
