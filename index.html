@@ -6961,6 +6961,9 @@ section[data-panel="nxcolorear"] .form-grid{max-width:760px}
   #nx-coloring-ask{width:100%;justify-content:center;min-height:54px}
   #nx-coloring-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 }
+#nx-col-presets{margin:12px 0 2px}
+#nx-col-presets .btn{flex:1 1 90px;justify-content:center}
+#nx-col-presets .btn.on{background:#7c3aed;color:#fff;border-color:#7c3aed}
 </style>
 <script>
 (function(){
@@ -7047,17 +7050,22 @@ function buildPublicSections(){
         <div class="field"><label for="nx-col-files">Tus imágenes (puedes elegir varias)</label><input id="nx-col-files" type="file" accept="image/*" multiple></div>
         <div class="field"><label for="nx-col-title">Título de tu libro</label><input id="nx-col-title" placeholder="Ej. Mi libro para colorear"></div>
       </div>
-      <div class="nx-range"><label for="nx-col-threshold">Trazo: qué tan marcado</label><span id="nx-col-threshold-v">55</span></div>
-      <input id="nx-col-threshold" type="range" min="10" max="140" value="55" style="width:100%">
-      <div class="nx-range"><label for="nx-col-detail">Detalle del contorno</label><span id="nx-col-detail-v">3</span></div>
-      <input id="nx-col-detail" type="range" min="1" max="8" value="3" style="width:100%">
+      <div class="mini-row" id="nx-col-presets" role="group" aria-label="Estilo de contorno">
+        <button class="btn btn-ghost btn-sm" type="button" data-nxpreset="suave">Suave</button>
+        <button class="btn btn-ghost btn-sm on" type="button" data-nxpreset="normal">Normal</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-nxpreset="marcado">Marcado</button>
+      </div>
+      <div class="nx-range"><label for="nx-col-threshold">Trazo: qué tan marcado</label><span id="nx-col-threshold-v">44</span></div>
+      <input id="nx-col-threshold" type="range" min="10" max="90" value="44" style="width:100%">
+      <div class="nx-range"><label for="nx-col-detail">Limpieza: menos ruido</label><span id="nx-col-detail-v">5</span></div>
+      <input id="nx-col-detail" type="range" min="1" max="8" value="5" style="width:100%">
       <label class="check"><input type="checkbox" id="nx-col-invert"> Invertir (para imágenes con fondo oscuro)</label>
       <div class="nx-thumbs" id="nx-col-thumbs"></div>
       <canvas id="nx-col-canvas" class="nx-canvas" width="850" height="1100" aria-label="Vista previa con marca de agua de tu página para colorear"></canvas>
       <p class="msg" id="nx-col-status" aria-live="polite">Sube una imagen para ver tu página para colorear.</p>
       <div class="mini-row">
         <button class="btn btn-ghost" id="nx-col-download-preview" type="button">Descargar vista previa (con marca de agua)</button>
-        <a class="btn btn-wa" id="nx-col-wa" target="_blank" rel="noopener">Pedir el original por WhatsApp</a><p class="nx-note" id="nx-col-code"></p>
+        <a class="btn btn-wa" id="nx-col-wa" target="_blank" rel="noopener">Pedir el original por WhatsApp</a>
       </div>
       <div id="nx-col-admin" hidden>
         <hr style="border-color:var(--line);margin:18px 0">
@@ -7132,23 +7140,75 @@ function renderColoringGrid(){
 /* ───────── Creador para colorear ───────── */
 let nxPages=[],nxPageSel=0,nxAdminCreator=false,nxCoverImg=null;const nxOrderCode='COL-'+Math.random().toString(36).slice(2,7).toUpperCase();
 function loadImageFile(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)})}
+/*NXCOLOR-BEGIN*/
+function nxBoxBlur(src,W,H,r){
+  if(r<1)return Float32Array.from(src);
+  const tmp=new Float32Array(W*H),out=new Float32Array(W*H),n=2*r+1;
+  for(let y=0;y<H;y++){let acc=0;const row=y*W;
+    for(let x=-r;x<=r;x++)acc+=src[row+Math.min(W-1,Math.max(0,x))];
+    for(let x=0;x<W;x++){tmp[row+x]=acc/n;
+      acc+=src[row+Math.min(W-1,x+r+1)]-src[row+Math.max(0,x-r)];}}
+  for(let x=0;x<W;x++){let acc=0;
+    for(let y=-r;y<=r;y++)acc+=tmp[Math.min(H-1,Math.max(0,y))*W+x];
+    for(let y=0;y<H;y++){out[y*W+x]=acc/n;
+      acc+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x];}}
+  return out;
+}
+/* Contorno limpio tipo libro para colorear:
+   suavizado previo (mata textura/ruido) + dodge contra fondo borroso +
+   gradiente Sobel + histéresis (línea débil solo si toca una fuerte) +
+   limpieza de píxeles aislados + engrosado ligero en trazo marcado. */
+function nxColoringEdges(gray,W,H,thr,clean){
+  const sr=clean>=5?2:1,smooth=nxBoxBlur(nxBoxBlur(gray,W,H,sr),W,H,sr);
+  const bg=nxBoxBlur(gray,W,H,Math.max(3,clean));
+  const score=new Float32Array(W*H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=y*W+x;
+    const gx=(smooth[i-W+1]+2*smooth[i+1]+smooth[i+W+1])-(smooth[i-W-1]+2*smooth[i-1]+smooth[i+W-1]);
+    const gy=(smooth[i+W-1]+2*smooth[i+W]+smooth[i+W+1])-(smooth[i-W-1]+2*smooth[i-W]+smooth[i-W+1]);
+    const grad=Math.sqrt(gx*gx+gy*gy)/4;
+    const dodge=Math.max(0,bg[i]-smooth[i])*1.0;
+    score[i]=Math.max(dodge,grad);
+  }
+  const strong=new Uint8Array(W*H),weak=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){if(score[i]>thr)strong[i]=1;else if(score[i]>thr*.75)weak[i]=1}
+  const line=Uint8Array.from(strong),stack=[];
+  for(let i=0;i<W*H;i++)if(strong[i])stack.push(i);
+  while(stack.length){const i=stack.pop(),x=i%W,y=(i/W)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+      const j=ny*W+nx;if(weak[j]&&!line[j]){line[j]=1;stack.push(j)}}}
+  /* fuera píxeles aislados (ruido suelto) */
+  const cleanLine=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!line[i])continue;
+    let nb=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<W&&ny<H&&line[ny*W+nx])nb++}
+    if(nb>=2)cleanLine[i]=1}
+  /* trazo marcado: engrosa 1px para que no salga rayado/delgado */
+  let out=cleanLine;
+  if(thr<=30){out=new Uint8Array(W*H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+      out[i]=(cleanLine[i]||(x>0&&cleanLine[i-1])||(y>0&&cleanLine[i-W]))?1:0}}
+  const px=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++)px[i]=out[i]?0:255;
+  return px;
+}
+/*NXCOLOR-END*/
 function processColoring(img){
   const W=850,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const scale=Math.min((W-70)/img.width,(H-70)/img.height),w=img.width*scale,h=img.height*scale,ox=(W-w)/2,oy=(H-h)/2;
   x.drawImage(img,ox,oy,w,h);
-  const detail=+$q('#nx-col-detail').value,thr=+$q('#nx-col-threshold').value,invert=$q('#nx-col-invert').checked;
-  const small=document.createElement('canvas');small.width=Math.max(8,Math.round(W/detail));small.height=Math.max(8,Math.round(H/detail));
-  const sx=small.getContext('2d');sx.drawImage(c,0,0,small.width,small.height);
-  const blur=document.createElement('canvas');blur.width=W;blur.height=H;const bx=blur.getContext('2d');
-  bx.imageSmoothingEnabled=true;bx.drawImage(small,0,0,W,H);
-  const a=x.getImageData(0,0,W,H),b=bx.getImageData(0,0,W,H);
-  for(let i=0;i<a.data.length;i+=4){
-    const g=.299*a.data[i]+.587*a.data[i+1]+.114*a.data[i+2];
-    const bg=.299*b.data[i]+.587*b.data[i+1]+.114*b.data[i+2];
-    let edge=Math.max(0,(bg-g))*2.2; if(invert)edge=Math.max(0,(g-bg))*2.2;
-    const v=edge>thr?0:255; a.data[i]=a.data[i+1]=a.data[i+2]=v;a.data[i+3]=255;
+  const clean=+$q('#nx-col-detail').value,thr=+$q('#nx-col-threshold').value,invert=$q('#nx-col-invert').checked;
+  const a=x.getImageData(0,0,W,H),gray=new Float32Array(W*H);
+  for(let i=0,p=0;i<a.data.length;i+=4,p++){
+    let g=.299*a.data[i]+.587*a.data[i+1]+.114*a.data[i+2];
+    if(invert)g=255-g;
+    gray[p]=g;
   }
+  const px=nxColoringEdges(gray,W,H,thr,clean);
+  for(let i=0,p=0;i<a.data.length;i+=4,p++){a.data[i]=a.data[i+1]=a.data[i+2]=px[p];a.data[i+3]=255}
   x.putImageData(a,0,0);return c;
 }
 function drawColoringPreview(){
@@ -7163,7 +7223,7 @@ function drawColoringPreview(){
   x.restore();
   $q('#nx-col-status').textContent='Página '+(nxPageSel+1)+' de '+nxPages.length+' · vista previa con marca de agua. El original limpio se entrega por WhatsApp.';
   const title=$q('#nx-col-title').value.trim()||'Mi libro para colorear';
-  $q('#nx-col-wa').href=waLink('Hola NightX-Store 🌙 Creé mi libro para colorear «'+title+'» con '+nxPages.length+' página(s). Código de pedido: '+nxOrderCode+'. Quiero el original sin marca de agua, con portada. Te mando mis imágenes originales por aquí.');const cc=$q('#nx-col-code');if(cc)cc.textContent='Tu código de pedido: '+nxOrderCode+' (guárdalo; Eduardo valida el pago antes de entregar el original).';
+  $q('#nx-col-wa').href=waLink('Hola NightX-Store 🌙 Creé mi libro para colorear «'+title+'» con '+nxPages.length+' página(s). Código de pedido: '+nxOrderCode+'. Quiero el original sin marca de agua, con portada. Te mando mis imágenes originales por aquí.');
   renderColoringThumbs();
 }
 function renderColoringThumbs(){
@@ -7217,7 +7277,20 @@ function initColoring(){
     for(const f of e.target.files){try{nxPages.push({img:await loadImageFile(f),name:f.name})}catch(err){}}
     nxPageSel=Math.max(0,nxPages.length-1);drawColoringPreview();
   });
-  ['nx-col-threshold','nx-col-detail'].forEach(id=>$q('#'+id).addEventListener('input',e=>{$q('#'+id+'-v').textContent=e.target.value;drawColoringPreview()}));
+  let colTimer=0;const scheduleColoring=()=>{clearTimeout(colTimer);colTimer=setTimeout(drawColoringPreview,160)};
+  ['nx-col-threshold','nx-col-detail'].forEach(id=>$q('#'+id).addEventListener('input',e=>{$q('#'+id+'-v').textContent=e.target.value;scheduleColoring()}));
+  const presets={suave:[58,6],normal:[44,5],marcado:[28,3]};
+  const presetBox=$q('#nx-col-presets');
+  if(presetBox&&!presetBox._nx){presetBox._nx=true;
+    presetBox.addEventListener('click',e=>{const b=e.target.closest('[data-nxpreset]');if(!b)return;
+      const v=presets[b.dataset.nxpreset];if(!v)return;
+      $q('#nx-col-threshold').value=v[0];$q('#nx-col-threshold-v').textContent=v[0];
+      $q('#nx-col-detail').value=v[1];$q('#nx-col-detail-v').textContent=v[1];
+      presetBox.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));
+      drawColoringPreview()});
+    ['nx-col-threshold','nx-col-detail'].forEach(id=>$q('#'+id).addEventListener('input',()=>{
+      presetBox.querySelectorAll('.btn').forEach(x=>x.classList.remove('on'))}));
+  }
   $q('#nx-col-invert').addEventListener('change',drawColoringPreview);
   $q('#nx-col-title').addEventListener('input',drawColoringPreview);
   $q('#nx-col-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-nxpage]');if(b){nxPageSel=+b.dataset.nxpage;drawColoringPreview()}});
