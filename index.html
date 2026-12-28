@@ -6984,6 +6984,14 @@ section[data-panel="nxcolorear"] .form-grid{max-width:760px}
 .nx-label-dims{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .nx-label-dims .field input{min-height:46px}
 #nx-label-size-warn{color:#f59e0b;font-weight:800}
+/* ── v3.9: Etiquetas flujo simple en pasos ── */
+.nx-step{grid-column:1/-1;margin:14px 0 2px;font-size:1.05rem}
+.nx-step:first-child{margin-top:0}
+.nx-step small{display:block;color:var(--muted);font-weight:700;margin-top:3px;line-height:1.45}
+#nx-label-own-wrap{margin-top:14px}
+#nx-label-own-wrap>summary,#nx-label-custom-size>summary{cursor:pointer;font-weight:800;padding:4px 0}
+#nx-label-custom-size{grid-column:1/-1;border:2px dashed var(--line);border-radius:14px;padding:12px 14px;background:var(--panel2)}
+#nx-label-custom-size .nx-label-dims{margin-top:10px}
 </style>
 <script>
 (function(){
@@ -7103,35 +7111,29 @@ function buildPublicSections(){
   </section>
   <section class="block" id="etiquetas">
     <a class="btn btn-ghost btn-sm nx-back" href="#inicio">← Volver a la tienda digital</a>
-    <div class="sec-head"><div><h2>🏷️ Etiquetas escolares personalizadas</h2><p>Elige una plantilla de la galería o sube tu propio diseño, pon tus datos, escoge el tamaño en ancho × largo (cm) y pide tu planilla lista para imprimir en sticker.</p></div></div>
+    <div class="sec-head"><div><h2>🏷️ Etiquetas escolares personalizadas</h2><p>En 3 pasos: <b>1 escoge un diseño, 2 elige el tamaño y 3 pon tus datos</b>. Revisa cómo queda tu hoja y pide por WhatsApp.</p></div></div>
     <div class="feature-card">
       <div id="nx-label-gallery-wrap">
-        <h3 style="margin:0">1 · Plantillas que puedes utilizar</h3>
-        <p class="nx-note" style="margin:6px 0 0">Estos son los diseños disponibles. Toca una plantilla para usarla, pon tus datos y escoge el tamaño. Si ninguna te gusta, abajo puedes subir tu propia imagen.</p>
+        <h3 style="margin:0">1 · Escoge tu diseño</h3>
+        <p class="nx-note" style="margin:6px 0 0">Toca una plantilla para usarla. Están por tipo: libretas y libros, lápiz, gomas y circulares.</p>
         <div id="nx-label-type-chips" role="group" aria-label="Tipo de etiqueta"></div>
         <div id="nx-label-gallery"></div>
-        <div id="nx-label-own-wrap">
-          <h4>¿No te gusta ninguna? Sube tu propio diseño</h4>
+        <details id="nx-label-own-wrap">
+          <summary>¿No te gusta ninguna? Sube tu propio diseño (opcional)</summary>
           <p class="nx-note" style="margin:0 0 10px">Sube la imagen de <b>1 etiqueta completa</b> (una sola, no la hoja llena), pon tus datos encima y mírala en la vista previa. Al pedir por WhatsApp, <b>mándanos también la imagen original</b> por ahí para imprimirla bien.</p>
           <div class="field"><label for="nx-label-client-upload">Tu imagen de 1 etiqueta completa</label><input id="nx-label-client-upload" type="file" accept="image/*"></div>
           <div id="nx-label-own-ctl" hidden>
             <p class="nx-note" style="margin:10px 0 6px">✅ Diseño propio cargado. Elige un dato y <b>arrástralo sobre la vista previa</b> para ponerlo en su lugar.</p>
+            <div class="field"><label for="nx-label-own-mode">¿Cómo es tu diseño?</label><select id="nx-label-own-mode"><option value="limpia">Limpia: espacio blanco, datos centrados ahí</option><option value="campos">Con campos escritos (Nombre:, Apellido:, Grado:, Materia:), aunque no traiga renglones</option></select></div>
             <div class="field"><label for="nx-label-own-field-sel">Dato a acomodar</label><select id="nx-label-own-field-sel">
-              <option value="nombre">Nombre</option><option value="materia">Materia</option>
+              <option value="nombre">Nombre</option><option value="apellido">Apellido</option><option value="materia">Materia</option>
               <option value="grado">Grado</option><option value="grupo">Grupo</option><option value="escuela">Escuela</option>
             </select></div>
           </div>
-        </div>
+        </details>
       </div>
       <div class="form-grid">
-        <div class="field"><label for="nx-label-template">Diseño / plantilla</label><select id="nx-label-template"></select></div>
-        <div class="field" id="nx-label-upload-field" hidden><label for="nx-label-upload">Admin: sube 1 etiqueta completa (una sola, no la hoja llena)</label><input id="nx-label-upload" type="file" accept="image/*"></div>
-        <div class="field"><label for="nx-label-name">Nombre</label><input id="nx-label-name" placeholder="Nombre del alumno"></div>
-        <div class="field"><label for="nx-label-subject">Materia</label><input id="nx-label-subject" placeholder="Ej. Matemáticas"></div>
-        <div class="field"><label for="nx-label-grade">Grado</label><input id="nx-label-grade" placeholder="Ej. 3°"></div>
-        <div class="field"><label for="nx-label-group">Grupo</label><input id="nx-label-group" placeholder="Ej. B"></div>
-        <div class="field"><label for="nx-label-school">Escuela (opcional)</label><input id="nx-label-school" placeholder="Nombre de la escuela"></div>
-        <div class="field"><label for="nx-label-qty">Cantidad de etiquetas</label><input id="nx-label-qty" type="number" min="1" step="1" value="25"></div>
+        <h3 class="nx-step">2 · Elige el tamaño<small>Tamaños ya listos, con su medida en centímetros y cuántas salen por hoja carta.</small></h3>
         <div class="field"><label for="nx-label-size">Tamaño de cada etiqueta</label><select id="nx-label-size">
           <option value="grande">Grande libreta · 9 × 5 cm · 8 por hoja carta</option>
           <option value="mediana" selected>Mediana · 7 × 4 cm · 12 por hoja carta</option>
@@ -7141,15 +7143,40 @@ function buildPublicSections(){
           <option value="circular3">Circular chica · Ø 3 cm · 42 por hoja carta</option>
           <option value="personalizada">Personalizada · tú pones ancho × largo en cm</option>
         </select></div>
+        <div class="field"><label for="nx-label-qty">Cantidad de etiquetas</label><input id="nx-label-qty" type="number" min="1" step="1" value="25"></div>
+        <details id="nx-label-custom-size"><summary>¿Otro tamaño? Pon tu medida ancho × largo (opcional)</summary>
         <div class="nx-label-dims">
           <div class="field"><label for="nx-label-w">Ancho (cm)</label><input id="nx-label-w" type="number" min="1" max="20" step="0.1" value="7" inputmode="decimal"></div>
           <div class="field"><label for="nx-label-h">Largo (cm)</label><input id="nx-label-h" type="number" min="1" max="20" step="0.1" value="4" inputmode="decimal"></div>
         </div>
-        <p class="nx-note" style="margin:0">Medida de cada etiqueta: <b>ancho × largo</b>. Escoge un tamaño listo o cambia el ancho y el largo a tu medida (de 1 a 20 cm). <span id="nx-label-size-warn" role="alert"></span></p>
+        <p class="nx-note" style="margin:0">Medida de cada etiqueta: <b>ancho × largo</b>. Si necesitas otra medida, ábrela aquí y pon ancho y largo de 1 a 20 cm. <span id="nx-label-size-warn" role="alert"></span></p>
+        </details>
+        <h3 class="nx-step">3 · Pon tus datos<small>Se acomodan solos según la plantilla: en el espacio blanco si es limpia, o junto a Nombre, Grado y Materia si ya trae campos.</small></h3>
+        <div class="field"><label for="nx-label-name">Nombre</label><input id="nx-label-name" placeholder="Nombre del alumno"></div>
+        <div class="field"><label for="nx-label-lastname">Apellido</label><input id="nx-label-lastname" placeholder="Apellido del alumno"></div>
+        <div class="field"><label for="nx-label-subject">Materia</label><input id="nx-label-subject" placeholder="Ej. Matemáticas"></div>
+        <div class="field"><label for="nx-label-grade">Grado</label><input id="nx-label-grade" placeholder="Ej. 3°"></div>
+        <div class="field"><label for="nx-label-group">Grupo</label><input id="nx-label-group" placeholder="Ej. B"></div>
+        <div class="field"><label for="nx-label-school">Escuela (opcional)</label><input id="nx-label-school" placeholder="Nombre de la escuela"></div>
+        <div class="field"><label for="nx-label-template">Diseño elegido (también puedes cambiarlo aquí)</label><select id="nx-label-template"></select></div>
+        <div class="field" id="nx-label-upload-field" hidden><label for="nx-label-upload">Admin: sube 1 etiqueta completa (una sola, no la hoja llena)</label><input id="nx-label-upload" type="file" accept="image/*"></div>
         <div class="field" id="nx-label-color-field" hidden><label for="nx-label-color">Admin: color del texto</label><input id="nx-label-color" type="color" value="#111111"></div>
         <select id="nx-label-persheet" hidden><option>8</option><option selected>12</option><option>21</option><option>42</option><option>24</option><option>42</option></select>
       </div>
-      <div id="nx-label-editor" hidden><p class="nx-note"><b>Admin — crear plantilla:</b> sube <b>1 etiqueta completa</b> (una sola etiqueta, <b>no la hoja llena</b>). Si tu imagen es una hoja llena, usa el recorte de abajo para quedarte con una. <b>¿Trae datos de ejemplo?</b> Marca la zona y se difumina/tapa. <b>Datos en su lugar:</b> elige el dato (Nombre, Materia…) y arrástralo sobre la vista previa hasta su espacio, o ajusta X/Y y letra. Eso se guarda con la plantilla.</p>
+      <div id="nx-label-editor" hidden><p class="nx-note"><b>Admin — crear plantilla predeterminada:</b> sube <b>1 etiqueta completa</b> (una sola etiqueta, <b>no la hoja llena</b>). Si tu imagen es una hoja llena, usa el recorte de abajo para quedarte con una. Luego elige cómo se acomodan los datos:<br><b>A) Limpia:</b> la plantilla trae un espacio blanco vacío; marca ese área y los datos salen centrados y en orden dentro de él.<br><b>B) Con campos:</b> la plantilla ya trae escritos Nombre:, Apellido:, Grado:, Materia: (aunque <b>no traiga renglones/líneas</b>); acomoda cada dato junto a su texto impreso arrastrándolo o con X/Y.<br>Al guardar con nombre y tipo, la plantilla queda en la galería para que el cliente la seleccione; publícala con la barra de actualizar para que se vea en todos los dispositivos. <b>¿Trae datos de ejemplo?</b> Marca la zona y se difumina/tapa.</p>
+      <div class="form-grid">
+        <div class="field"><label for="nx-label-mode">Modo de acomodo de datos</label><select id="nx-label-mode"><option value="limpia">A) Limpia — espacio blanco, datos centrados en el área</option><option value="campos">B) Con campos escritos — cada dato junto a su Nombre:/Apellido:/Grado:/Materia:</option></select></div>
+      </div>
+      <div id="nx-label-area-ctl">
+        <p class="nx-note" style="margin:8px 0"><b>Área de datos (plantilla limpia):</b> ajusta el rectángulo rosa sobre el espacio blanco. Nombre y apellido, materia, grado/grupo y escuela se centran solos dentro de ese área, en orden.</p>
+        <div class="nx-field-ctl">
+          <div class="field"><label for="nx-label-area-x">Área X <span id="nx-label-area-x-v"></span></label><input id="nx-label-area-x" type="range" min="0" max="90" value="8"></div>
+          <div class="field"><label for="nx-label-area-y">Área Y <span id="nx-label-area-y-v"></span></label><input id="nx-label-area-y" type="range" min="0" max="90" value="18"></div>
+          <div class="field"><label for="nx-label-area-w">Área ancho <span id="nx-label-area-w-v"></span></label><input id="nx-label-area-w" type="range" min="15" max="100" value="62"></div>
+          <div class="field"><label for="nx-label-area-h">Área alto <span id="nx-label-area-h-v"></span></label><input id="nx-label-area-h" type="range" min="15" max="100" value="64"></div>
+        </div>
+      </div>
+      <p class="nx-note" id="nx-label-campos-note" hidden><b>Con campos:</b> elige cada dato y arrástralo sobre la vista previa hasta quedar <b>junto a su texto impreso</b> (a la derecha de Nombre:, Apellido:, etc.), o ajusta X/Y y letra. El dato se escribe hacia la derecha desde ese punto, como si lo llenaras a mano. No necesita renglones.</p>
       <div class="mini-row">
         <button class="btn btn-ghost btn-sm" id="nx-label-zone-mode" type="button">✏️ Modo: difuminar datos de ejemplo</button>
         <button class="btn btn-ghost btn-sm" id="nx-label-field-mode" type="button">✋ Modo: mover datos</button>
@@ -7158,7 +7185,7 @@ function buildPublicSections(){
       </div>
       <div class="nx-field-ctl">
         <div class="field"><label for="nx-label-field-sel">Dato a acomodar</label><select id="nx-label-field-sel">
-          <option value="nombre">Nombre</option><option value="materia">Materia</option>
+          <option value="nombre">Nombre</option><option value="apellido">Apellido</option><option value="materia">Materia</option>
           <option value="grado">Grado</option><option value="grupo">Grupo</option><option value="escuela">Escuela</option>
         </select></div>
         <div class="field"><label for="nx-label-field-x">Posición X <span id="nx-label-field-x-v"></span></label><input id="nx-label-field-x" type="range" min="2" max="98" value="50"></div>
@@ -7174,7 +7201,7 @@ function buildPublicSections(){
       </div></div>
       <canvas id="nx-label-canvas" class="nx-canvas" width="1000" height="650" aria-label="Vista previa de tu etiqueta escolar"></canvas>
       <p class="msg" id="nx-label-status" aria-live="polite"></p>
-      <h4>Así quedaría tu hoja (vista previa con marca de agua)</h4>
+      <h4>4 · Revisa tu hoja y pide (vista previa con marca de agua)</h4>
       <canvas id="nx-label-sheet" class="nx-canvas" width="1275" height="1650" aria-label="Vista previa de la hoja de etiquetas con márgenes y guías de corte"></canvas>
       <p class="nx-note">Hoja <b>carta (21.6 × 27.9 cm)</b> con márgenes de 1 cm y guías de corte. Cada etiqueta sale del tamaño elegido arriba; al imprimir elige <b>tamaño real / 100%</b>, sin «ajustar a página», para que la medida sea exacta.</p>
       <p class="msg" id="nx-label-total" aria-live="polite"></p>
@@ -7185,15 +7212,15 @@ function buildPublicSections(){
       </div>
       <div id="nx-label-admin" hidden>
         <hr style="border-color:var(--line);margin:18px 0">
-        <h3>Modo Admin (solo Eduardo)</h3>
-        <p class="nx-note">Guarda este diseño como plantilla para que el cliente lo escoja en la galería. Se publica como imagen ligera comprimida dentro de <code>catalogo.json</code> al usar «Guardar cambios y publicar actualización». Límite práctico: pocas y ligeras (cada una se comprime a máx. ~800px); si guardas muchas, el catálogo pesa y tarda en cargar.</p>
+        <h3>Plantillas predeterminadas (solo Eduardo)</h3>
+        <p class="nx-note">Aquí subes/guardas tus plantillas predeterminadas para que el cliente las seleccione en la galería de arriba, por tipo. Guarda este diseño como plantilla para que el cliente lo escoja en la galería. Se publica como imagen ligera comprimida dentro de <code>catalogo.json</code> al usar «Guardar cambios y publicar actualización». Límite práctico: pocas y ligeras (cada una se comprime a máx. ~800px); si guardas muchas, el catálogo pesa y tarda en cargar.</p>
         <div class="form-grid">
           <div class="field"><label for="nx-label-tpl-name">Nombre de la plantilla</label><input id="nx-label-tpl-name" placeholder="Ej. Spider-Man libreta"></div>
           <div class="field"><label for="nx-label-tpl-cat">Tipo de etiqueta</label><select id="nx-label-tpl-cat">
             <option>Libretas y libros</option><option>Lápiz</option><option>Gomas</option><option>Circulares</option><option>Otra</option>
           </select></div>
         </div>
-        <div class="mini-row"><button class="btn btn-primary" id="nx-label-save-template" type="button">Guardar plantilla (diseño, tipo, datos, tamaño y precio)</button>
+        <div class="mini-row"><button class="btn btn-primary" id="nx-label-save-template" type="button">Guardar plantilla predeterminada (diseño, tipo, modo limpia/con campos, datos, tamaño y precio)</button>
         <button class="btn btn-ghost" id="nx-label-logout" type="button">← Volver a la tienda y cerrar sesión</button></div>
       </div>
     </div>
@@ -7495,14 +7522,18 @@ function nxLabelSizeCalc(sizeId,qty,customW,customH){
     warn:sz.warn||(fits?'':'Esa medida no cabe en una hoja carta: el ancho máximo con márgenes es '+nxLabelFmtCm(usableW)+' cm. Baja el ancho.')};
 }
 function nxLabelSizeTxt(sz){return sz.circle?('Ø '+nxLabelFmtCm(sz.w)+' cm'):(nxLabelFmtCm(sz.w)+' × '+nxLabelFmtCm(sz.h)+' cm (ancho × largo)')}
-const NX_LABEL_FIELD_LABELS={nombre:'Nombre',materia:'Materia',grado:'Grado',grupo:'Grupo',escuela:'Escuela'};
+const NX_LABEL_FIELD_LABELS={nombre:'Nombre',apellido:'Apellido',materia:'Materia',grado:'Grado',grupo:'Grupo',escuela:'Escuela'};
 function nxDefaultLabelFields(){
-  return {nombre:{x:.5,y:.52,size:42,show:true},materia:{x:.5,y:.66,size:30,show:true},
-    grado:{x:.42,y:.78,size:28,show:true},grupo:{x:.62,y:.78,size:28,show:true},
-    escuela:{x:.5,y:.9,size:24,show:true}};
+  /* Posiciones para modo CON CAMPOS: punto inicial junto al texto impreso (se escribe a la derecha) */
+  return {nombre:{x:.34,y:.30,size:34,show:true},apellido:{x:.34,y:.46,size:34,show:true},
+    materia:{x:.34,y:.78,size:32,show:true},grado:{x:.34,y:.62,size:32,show:true},
+    grupo:{x:.62,y:.62,size:32,show:true},escuela:{x:.34,y:.9,size:26,show:true}};
 }
+function nxDefaultLabelArea(){return {x:.08,y:.18,w:.62,h:.64}}
+function nxLabelModeTxt(m){return m==='campos'?'Con campos':'Limpia'}
 let nxLabelImg=null,nxLabelZones=[],nxLabelDrag=null,nxLabelZoneMode=true,nxLabelTpl=null;
 let nxLabelFields=nxDefaultLabelFields(),nxLabelTypeFilter='Todas',nxLabelFieldDrag=false,nxLabelOwn=false;
+let nxLabelMode='limpia',nxLabelArea=nxDefaultLabelArea();
 function nxLabelCat(t){
   if(t&&t.category&&NX_LABEL_CATS.includes(t.category))return t.category;
   const n=(t&&t.name||'').toLowerCase();
@@ -7530,7 +7561,7 @@ function renderLabelGallery(){
     const sz=t.size==='personalizada'?{label:'Personalizada',w:t.customW||7,h:t.customH||4,custom:true}:(NX_LABEL_SIZES[t.size]||NX_LABEL_SIZES.mediana);
     return '<button type="button" class="nx-label-card'+(+sel.value===i?' on':'')+'" data-nx-label-pick="'+i+'">'
       +'<img src="'+esc2(t.img)+'" alt="" loading="lazy"><b>'+esc2(t.name)+'</b>'
-      +'<small>'+esc2(nxLabelCat(t))+' · '+nxLabelSizeTxt(sz)+'</small></button>'}).join('')
+      + '<small>'+esc2(nxLabelCat(t))+' · '+nxLabelModeTxt(t.mode)+' · '+nxLabelSizeTxt(sz)+'</small></button>'}).join('')
     :'<p class="nx-note">Todavía no hay plantillas de este tipo. Puedes subir tu propio diseño abajo 👇</p>';
   gal.querySelectorAll('[data-nx-label-pick]').forEach(b=>b.onclick=()=>{sel.value=b.dataset.nxLabelPick;loadLabelTemplate()});
 }
@@ -7542,6 +7573,11 @@ function renderLabelTemplateOptions(){
   renderLabelGallery();
 }
 function nxSyncFieldControls(){
+  const ms=$q('#nx-label-mode');if(ms)ms.value=nxLabelMode;
+  const om=$q('#nx-label-own-mode');if(om&&nxLabelOwn)om.value=nxLabelMode;
+  const ac=$q('#nx-label-area-ctl');if(ac)ac.hidden=nxLabelMode!=='limpia';
+  const cn=$q('#nx-label-campos-note');if(cn)cn.hidden=nxLabelMode!=='campos';
+  [['#nx-label-area-x',nxLabelArea.x],['#nx-label-area-y',nxLabelArea.y],['#nx-label-area-w',nxLabelArea.w],['#nx-label-area-h',nxLabelArea.h]].forEach(([id,v])=>{const e=$q(id);if(e)e.value=Math.round(v*100);const t=$q(id+'-v');if(t)t.textContent=Math.round(v*100)+'%'});
   const key=$q('#nx-label-field-sel')?.value||'nombre',f=nxLabelFields[key];if(!f)return;
   const set=(id,v)=>{const e=$q(id);if(e)e.value=v};
   set('#nx-label-field-x',Math.round(f.x*100));set('#nx-label-field-y',Math.round(f.y*100));set('#nx-label-field-size',f.size);
@@ -7560,10 +7596,12 @@ async function loadLabelTemplate(){
   if(!t){nxLabelImg=null;nxLabelTpl=null;drawLabel();return}
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{nxLabelImg=img;nxLabelTpl=t;nxLabelZones=JSON.parse(JSON.stringify(t.zones||[]));
-    nxLabelFields=t.fields?JSON.parse(JSON.stringify(t.fields)):nxDefaultLabelFields();
+    nxLabelFields=Object.assign(nxDefaultLabelFields(),t.fields?JSON.parse(JSON.stringify(t.fields)):{});
+    nxLabelMode=t.mode==='campos'?'campos':'limpia';
+    nxLabelArea=Object.assign(nxDefaultLabelArea(),t.area?JSON.parse(JSON.stringify(t.area)):{});
     if(!t.fields&&t.textY){nxLabelFields.nombre.y=t.textY/100;nxLabelFields.materia.y=Math.min(.95,t.textY/100+.14)}
     if(t.color)$q('#nx-label-color').value=t.color;
-    if(t.size==='personalizada'){$q('#nx-label-size').value='personalizada';
+    if(t.size==='personalizada'){$q('#nx-label-size').value='personalizada';const cs=$q('#nx-label-custom-size');if(cs)cs.open=true;
       if(t.customW)$q('#nx-label-w').value=t.customW;if(t.customH)$q('#nx-label-h').value=t.customH}
     else if(t.size&&NX_LABEL_SIZES[t.size]){$q('#nx-label-size').value=t.size;
       $q('#nx-label-w').value=NX_LABEL_SIZES[t.size].w;$q('#nx-label-h').value=NX_LABEL_SIZES[t.size].h}
@@ -7576,7 +7614,7 @@ async function loadLabelTemplate(){
   img.src=t.img;
 }
 function nxLabelValues(){
-  return {nombre:$q('#nx-label-name').value.trim(),materia:$q('#nx-label-subject').value.trim(),
+  return {nombre:$q('#nx-label-name').value.trim(),apellido:($q('#nx-label-lastname')?.value||'').trim(),materia:$q('#nx-label-subject').value.trim(),
     grado:$q('#nx-label-grade').value.trim(),grupo:$q('#nx-label-group').value.trim(),
     escuela:$q('#nx-label-school').value.trim()};
 }
@@ -7605,20 +7643,48 @@ function drawLabelTo(x,W,H,clean){
     }
   });
   const vals=nxLabelValues();
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle=$q('#nx-label-color').value;
-  Object.keys(NX_LABEL_FIELD_LABELS).forEach(key=>{
-    const f=nxLabelFields[key],v=vals[key];
-    if(!f||f.show===false||!v)return;
-    let size=f.size*(W/1000);
-    x.font='900 '+size+'px sans-serif';
-    const maxW=W*.92,tw=x.measureText(v).width;
-    if(tw>maxW){size=Math.max(10,size*maxW/tw);x.font='900 '+size+'px sans-serif'}
-    x.fillText(v,f.x*W,f.y*H);
-  });
+  x.textBaseline='middle';x.fillStyle=$q('#nx-label-color').value;
+  const fitFont=(txt,base,maxW)=>{let size=base;x.font='900 '+size+'px sans-serif';
+    const tw=x.measureText(txt).width;
+    if(tw>maxW&&tw>0){size=Math.max(9,size*maxW/tw);x.font='900 '+size+'px sans-serif'}return size};
+  if(nxLabelMode==='limpia'){
+    /* Plantilla limpia: datos centrados y en orden dentro del área marcada */
+    const ax=nxLabelArea.x*W,ay=nxLabelArea.y*H,aw=nxLabelArea.w*W,ah=nxLabelArea.h*H;
+    const show=k=>!nxLabelFields[k]||nxLabelFields[k].show!==false;
+    const lines=[];
+    const nom=[show('nombre')?vals.nombre:'',show('apellido')?vals.apellido:''].filter(Boolean).join(' ');
+    if(nom)lines.push({t:nom,big:1});
+    if(show('materia')&&vals.materia)lines.push({t:vals.materia});
+    const gg=[show('grado')?vals.grado:'',show('grupo')?vals.grupo:''].filter(Boolean).join(' ');
+    if(gg)lines.push({t:gg});
+    if(show('escuela')&&vals.escuela)lines.push({t:vals.escuela});
+    if(lines.length){
+      const slot=ah/lines.length,cx=ax+aw/2;
+      x.textAlign='center';
+      lines.forEach((ln,i)=>{
+        const base=Math.min(slot*.62,(ln.big?H*.17:H*.13));
+        fitFont(ln.t,Math.max(11,base),aw*.94);
+        x.fillText(ln.t,cx,ay+slot*(i+.5));
+      });
+    }
+    if(!clean&&(typeof nxAdminCreator!=='undefined'&&nxAdminCreator)){
+      x.strokeStyle='#e11d48';x.lineWidth=4;x.setLineDash([14,9]);x.strokeRect(ax,ay,aw,ah);x.setLineDash([]);
+      x.fillStyle='#e11d48';x.font='800 26px sans-serif';x.textAlign='left';x.fillText('Área de datos',ax+10,ay+24);
+    }
+  }else{
+    /* Con campos: cada dato junto a su texto impreso, escrito hacia la derecha */
+    x.textAlign='left';
+    Object.keys(NX_LABEL_FIELD_LABELS).forEach(key=>{
+      const f=nxLabelFields[key],v=vals[key];
+      if(!f||f.show===false||!v)return;
+      fitFont(v,f.size*(W/1000),Math.max(40,W*.98-f.x*W));
+      x.fillText(v,f.x*W,f.y*H);
+    });
+  }
   x.restore();
   if(sz.circle&&!clean){x.strokeStyle='rgba(109,40,217,.6)';x.setLineDash([10,8]);x.lineWidth=3;
     x.beginPath();x.arc(W/2,H/2,Math.min(W,H)/2-3,0,Math.PI*2);x.stroke();x.setLineDash([])}
-  if(!clean&&((typeof nxAdminCreator!=='undefined'&&nxAdminCreator&&!nxLabelZoneMode)||nxLabelOwn)){
+  if(!clean&&nxLabelMode==='campos'&&((typeof nxAdminCreator!=='undefined'&&nxAdminCreator&&!nxLabelZoneMode)||nxLabelOwn)){
     const key=(nxLabelOwn&&!(typeof nxAdminCreator!=='undefined'&&nxAdminCreator))?($q('#nx-label-own-field-sel')?.value||'nombre'):($q('#nx-label-field-sel')?.value||'nombre'),f=nxLabelFields[key];
     if(f){x.fillStyle='#e11d48';x.beginPath();x.arc(f.x*W,f.y*H,10,0,Math.PI*2);x.fill();
       x.font='800 26px sans-serif';x.textAlign='left';x.fillText(NX_LABEL_FIELD_LABELS[key],f.x*W+16,f.y*H)}
@@ -7673,7 +7739,7 @@ function drawLabel(){
   drawLabelTo(cv.getContext('2d'),cv.width,cv.height,false);drawLabelSheet(false);
   const v=nxLabelValues(),ink=labelInk(),tpl=nxLabelOwn?'mi diseño propio (imagen que subí)':(nxLabelTpl?nxLabelTpl.name:'diseño elegido');
   const totalTxt=c.price?fmt(c.total,'MXN'):'a cotizar';
-  const datos=[v.nombre&&('Nombre: '+v.nombre),v.materia&&('Materia: '+v.materia),
+  const datos=[v.nombre&&('Nombre: '+v.nombre),v.apellido&&('Apellido: '+v.apellido),v.materia&&('Materia: '+v.materia),
     (v.grado||v.grupo)&&('Grado/grupo: '+[v.grado,v.grupo].filter(Boolean).join(' ')),
     v.escuela&&('Escuela: '+v.escuela)].filter(Boolean).join('. ');
   const ownNote=nxLabelOwn?' Te mando la imagen original por aquí para que la imprimas bien.':'';
@@ -7692,13 +7758,13 @@ function initLabels(){
   renderLabelTemplateOptions();loadLabelTemplate();
   $q('#nx-label-template').addEventListener('change',loadLabelTemplate);
   up.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-    nxLabelImg=await loadImageFile(f);nxLabelTpl=null;nxLabelOwn=false;nxLabelZones=[];nxLabelFields=nxDefaultLabelFields();
+    nxLabelImg=await loadImageFile(f);nxLabelTpl=null;nxLabelOwn=false;nxLabelZones=[];nxLabelFields=nxDefaultLabelFields();nxLabelMode='limpia';nxLabelArea=nxDefaultLabelArea();
     if($q('#nx-label-tpl-name'))$q('#nx-label-tpl-name').value='';
     nxSyncFieldControls();drawLabel();
     toast('Etiqueta cargada ✓ Acomoda los datos y guarda la plantilla con nombre y tipo.')});
-  ['nx-label-name','nx-label-grade','nx-label-group','nx-label-school','nx-label-subject','nx-label-color','nx-label-qty','nx-label-price-sheet'].forEach(id=>$q('#'+id).addEventListener('input',drawLabel));
+  ['nx-label-name','nx-label-lastname','nx-label-grade','nx-label-group','nx-label-school','nx-label-subject','nx-label-color','nx-label-qty','nx-label-price-sheet'].forEach(id=>$q('#'+id).addEventListener('input',drawLabel));
   $q('#nx-label-size').addEventListener('change',()=>{
-    const id=$q('#nx-label-size').value;
+    const id=$q('#nx-label-size').value;const cs=$q('#nx-label-custom-size');if(cs)cs.open=id==='personalizada';
     if(NX_LABEL_SIZES[id]){$q('#nx-label-w').value=NX_LABEL_SIZES[id].w;$q('#nx-label-h').value=NX_LABEL_SIZES[id].h}
     drawLabel()});
   ['nx-label-w','nx-label-h'].forEach(id=>$q('#'+id).addEventListener('input',()=>{
@@ -7706,12 +7772,19 @@ function initLabels(){
   const cup=$q('#nx-label-client-upload');
   if(cup)cup.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
     try{nxLabelImg=await loadImageFile(f)}catch(err){return toast('No pude leer esa imagen. Prueba con otra.')}
-    nxLabelOwn=true;nxLabelTpl=null;nxLabelZones=[];nxLabelFields=nxDefaultLabelFields();
+    nxLabelOwn=true;nxLabelTpl=null;nxLabelZones=[];nxLabelFields=nxDefaultLabelFields();nxLabelMode=$q('#nx-label-own-mode')?.value||'limpia';nxLabelArea=nxDefaultLabelArea();nxSyncFieldControls();
     const oc=$q('#nx-label-own-ctl');if(oc)oc.hidden=false;
     const tsel=$q('#nx-label-template');if(tsel)tsel.value='';
     renderLabelGallery();drawLabel();
     toast('Tu diseño quedó cargado ✓ Pon tus datos, acomódalos arrastrando en la vista previa y pide por WhatsApp (manda la imagen original por ahí).')});
   const ofs=$q('#nx-label-own-field-sel');if(ofs)ofs.addEventListener('change',drawLabel);
+  const setLabelMode=m=>{nxLabelMode=m==='campos'?'campos':'limpia';nxSyncFieldControls();drawLabel()};
+  const lm=$q('#nx-label-mode');if(lm)lm.addEventListener('change',()=>{setLabelMode(lm.value);
+    toast(nxLabelMode==='limpia'?'Modo limpia: ajusta el área rosa sobre el espacio blanco y los datos se centran solos.':'Modo con campos: arrastra cada dato junto a su texto impreso (Nombre:, Apellido:, Grado:, Materia:).')});
+  const lom=$q('#nx-label-own-mode');if(lom)lom.addEventListener('change',()=>setLabelMode(lom.value));
+  ['nx-label-area-x','nx-label-area-y','nx-label-area-w','nx-label-area-h'].forEach(id=>{const e=$q('#'+id);if(!e)return;
+    e.addEventListener('input',()=>{nxLabelArea={x:+$q('#nx-label-area-x').value/100,y:+$q('#nx-label-area-y').value/100,
+      w:+$q('#nx-label-area-w').value/100,h:+$q('#nx-label-area-h').value/100};nxSyncFieldControls();drawLabel()})});
   $q('#nx-label-field-sel').addEventListener('change',()=>{nxSyncFieldControls();drawLabel()});
   const updField=()=>{const key=$q('#nx-label-field-sel').value,f=nxLabelFields[key];if(!f)return;
     f.x=+$q('#nx-label-field-x').value/100;f.y=+$q('#nx-label-field-y').value/100;
@@ -7730,11 +7803,17 @@ function initLabels(){
     const isAdmin=typeof nxAdminCreator!=='undefined'&&nxAdminCreator;
     if(!isAdmin&&!nxLabelOwn)return;
     const p=pos(e);cv.setPointerCapture(e.pointerId);
-    if(!isAdmin||!nxLabelZoneMode){nxLabelFieldDrag=true;const f=nxLabelFields[dragKey()];
+    if(nxLabelMode==='limpia'&&isAdmin&&!nxLabelZoneMode){nxLabelFieldDrag='area';
+      nxLabelArea.x=Math.min(.9,Math.max(0,p.x-nxLabelArea.w/2));
+      nxLabelArea.y=Math.min(.9,Math.max(0,p.y-nxLabelArea.h/2));
+      nxSyncFieldControls();drawLabel();return}
+    if(!isAdmin||!nxLabelZoneMode){if(nxLabelMode!=='campos')return;nxLabelFieldDrag=true;const f=nxLabelFields[dragKey()];
       if(f){f.x=p.x;f.y=p.y;nxSyncFieldControls();drawLabel()}return}
     nxLabelDrag={x:p.x,y:p.y,w:0,h:0,sx:p.x,sy:p.y}});
   cv.addEventListener('pointermove',e=>{
     const p=pos(e);
+    if(nxLabelFieldDrag==='area'){nxLabelArea.x=Math.min(.9,Math.max(0,p.x-nxLabelArea.w/2));
+      nxLabelArea.y=Math.min(.9,Math.max(0,p.y-nxLabelArea.h/2));nxSyncFieldControls();drawLabel();return}
     if(nxLabelFieldDrag){const f=nxLabelFields[dragKey()];
       if(f){f.x=p.x;f.y=p.y;nxSyncFieldControls();drawLabel()}return}
     if(!nxLabelDrag)return;
@@ -7774,6 +7853,7 @@ function initLabels(){
     const tpl={id:(nxLabelTpl&&nxLabelTpl._saved&&nxLabelTpl.name===name)?nxLabelTpl.id:'lbl-'+Date.now(),
       name,category,size,customW:size==='personalizada'?curSz.w:null,customH:size==='personalizada'?curSz.h:null,
       img:data,zones:JSON.parse(JSON.stringify(nxLabelZones)),
+      mode:nxLabelMode,area:JSON.parse(JSON.stringify(nxLabelArea)),
       fields:JSON.parse(JSON.stringify(nxLabelFields)),color:$q('#nx-label-color').value,
       solid:$q('#nx-label-solid').checked,perSheet:nxLabelSizeCalc(curSz,1).per,
       priceSheet:parseFloat($q('#nx-label-price-sheet').value)||0};
@@ -7962,7 +8042,7 @@ function renderLabelAdminList(){
     const sz=NX_LABEL_SIZES[t.size]||NX_LABEL_SIZES.mediana;
     return '<div class="mini-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0">'
     +'<span style="display:flex;gap:10px;align-items:center"><img src="'+esc2(t.img)+'" alt="" style="width:74px;height:48px;object-fit:contain;background:#fff;border-radius:8px">'
-    +'<span><b>'+esc2(t.name)+'</b><br><small>'+esc2(nxLabelCat(t))+' · '+nxLabelSizeTxt(sz)+'</small></span></span>'
+    +'<span><b>'+esc2(t.name)+'</b><br><small>'+esc2(nxLabelCat(t))+' · '+nxLabelModeTxt(t.mode)+' · '+nxLabelSizeTxt(sz)+'</small></span></span>'
     +'<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-nx-label-edit="'+i+'">Editar</button>'
     +'<button class="btn btn-ghost btn-sm" type="button" data-nx-label-del="'+i+'">Eliminar plantilla</button></span></div>'}).join('')
     :'<p class="nx-note">Aún no guardas plantillas propias. Sube 1 etiqueta completa, acomoda los datos y guárdala con nombre y tipo; el cliente la escogerá en la galería.</p>';
