@@ -2048,7 +2048,7 @@ function renderStore(){
   const feat=activeProducts().filter(p=>p.f&&!p.o).slice(0,8);
   $('#featured-grid').innerHTML=feat.map(cardHTML).join('')||'<div class="empty">Marca productos como destacados desde el POS.</div>';
   const list=filteredProducts();
-  $('#results-meta').textContent=list.length.toLocaleString('es-MX')+' resultado'+(list.length===1?'':'s')+(filter.cat?' en '+filter.cat:'')+(filter.q?' para «'+filter.q+'»':'');
+  $('#results-meta').textContent=list.length.toLocaleString('es-MX')+' resultado'+(list.length===1?'':'s')+(filter.collection?' en la colección '+filter.collection:filter.cat?' en la categoría '+filter.cat:' en todo el catálogo')+(filter.q?' para «'+filter.q+'»':'');
   $('#product-grid').innerHTML=list.slice(0,shown).map(cardHTML).join('')||'<div class="empty">No encontramos eso en el catálogo.<br><br><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+waLink('Hola NightX-Store 🌙 Busco algo que no está en el catálogo: '+(filter.q||''))+'">Pídelo personalizado por WhatsApp</a></div>';
   $('#btn-more').style.display=list.length>shown?'':'none';
   $('#btn-more').textContent='Cargar más ('+(list.length-shown)+' restantes)';
@@ -2115,7 +2115,7 @@ document.addEventListener('click',e=>{
   if(quote){const p=byId(+quote.dataset.quote);window.open(waLink('Hola NightX-Store 🌙 Quiero cotizar: '+p.n),'_blank')}
   if(inc){const id=+inc.dataset.inc;cart.set(id,(cart.get(id)||0)+1);saveCart();renderCart()}
   if(dec){const id=+dec.dataset.dec;const q=(cart.get(id)||0)-1;q<=0?cart.delete(id):cart.set(id,q);saveCart();renderCart()}
-  if(chip){filter.cat=chip.dataset.cat;shown=PAGE;renderStore()}
+  if(chip){filter.cat=chip.dataset.cat;filter.collection='';shown=PAGE;renderStore()}
 });
 let qTimer;$('#q').addEventListener('input',e=>{clearTimeout(qTimer);qTimer=setTimeout(()=>{filter.q=e.target.value.trim();shown=PAGE;renderStore()},180)});
 $('#type-filter').onchange=e=>{filter.type=e.target.value;shown=PAGE;renderStore()};
@@ -6947,9 +6947,9 @@ function buildCollectionUI(){
   bar.innerHTML='<label for="nx-collection" style="font-weight:900">✨ Colecciones</label><select id="nx-collection" aria-label="Filtrar por colección"><option value="">Todas las colecciones</option></select><button type="button" class="btn btn-ghost btn-sm" id="nx-collection-clear">Ver todo</button>';
   chips.parentNode.insertBefore(bar,chips);
   const ch=document.createElement('div');ch.className='nx-coll-chips';ch.id='nx-coll-chips';chips.parentNode.insertBefore(ch,chips);
-  bar.querySelector('#nx-collection').addEventListener('change',e=>{filter.collection=e.target.value;shown=24;renderStore();$q('#catalogo').scrollIntoView({behavior:'smooth'})});
+  bar.querySelector('#nx-collection').addEventListener('change',e=>{filter.collection=e.target.value;filter.cat='';shown=24;renderStore();$q('#catalogo').scrollIntoView({behavior:'smooth'})});
   bar.querySelector('#nx-collection-clear').addEventListener('click',()=>{filter.collection='';filter.cat='';shown=24;renderStore()});
-  ch.addEventListener('click',e=>{const b=e.target.closest('[data-nxcoll]');if(!b)return;filter.collection=filter.collection===b.dataset.nxcoll?'':b.dataset.nxcoll;shown=24;renderStore()});
+  ch.addEventListener('click',e=>{const b=e.target.closest('[data-nxcoll]');if(!b)return;filter.collection=filter.collection===b.dataset.nxcoll?'':b.dataset.nxcoll;filter.cat='';shown=24;renderStore()});
 }
 function renderCollectionUI(){
   buildCollectionUI();const sel=$q('#nx-collection');if(!sel)return;
@@ -6957,7 +6957,7 @@ function renderCollectionUI(){
   const names=allCollections().map(c=>c.name).filter(n=>counts[n]);
   sel.innerHTML='<option value="">Todas las colecciones</option>'+names.map(n=>{const c=allCollections().find(x=>x.name===n);return '<option value="'+esc2(n)+'"'+(filter.collection===n?' selected':'')+'>'+c.icon+' '+esc2(n)+' ('+counts[n]+')</option>'}).join('');
   $q('#nx-coll-chips').innerHTML=names.slice(0,10).map(n=>{const c=allCollections().find(x=>x.name===n);return '<button type="button" data-nxcoll="'+esc2(n)+'" class="'+(filter.collection===n?'on':'')+'">'+c.icon+' '+esc2(n)+'<small>'+counts[n]+'</small></button>'}).join('');
-  const meta=$q('#results-meta');if(meta&&filter.collection)meta.textContent+=' · colección '+filter.collection;
+  /* v3.1: el texto de resultados ya nombra colección o categoría (filtros excluyentes) */
 }
 
 /* ───────── Secciones públicas: Colorear + Etiquetas ───────── */
