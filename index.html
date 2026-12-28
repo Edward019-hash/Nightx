@@ -470,10 +470,6 @@ body[data-season="halloween"]{--gold:#fb923c}
 .review-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
 .review-card .stars{color:var(--gold);letter-spacing:.12em}
 .review-card p{color:var(--muted);line-height:1.6}
-.wheel-wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:center}
-.wheel{width:230px;height:230px;border-radius:50%;border:10px solid var(--panel2);box-shadow:var(--shadow);position:relative;margin:auto;transition:transform 4.2s cubic-bezier(.12,.8,.08,1);background:conic-gradient(var(--red) 0 18%,var(--panel2) 18% 36%,var(--rose) 36% 54%,var(--gold) 54% 68%,var(--panel) 68% 86%,var(--rose-soft) 86% 100%)}
-.wheel:after{content:"🌙";position:absolute;inset:38%;background:var(--bg2);border:2px solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem}
-.wheel-pointer{text-align:center;color:var(--gold);font-size:1.8rem;line-height:1}
 .coupon-row{display:flex;gap:8px}.coupon-row input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-transform:uppercase}
 .msg{font-weight:800;line-height:1.5}.msg.ok{color:var(--ok)}.msg.bad{color:var(--rose-soft)}
 .compare-bar{position:fixed;left:50%;bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:75;background:var(--bg2);border:1px solid var(--rose);border-radius:999px;padding:8px 10px 8px 16px;display:none;align-items:center;gap:10px;box-shadow:var(--shadow);max-width:94vw;font-weight:800}
@@ -490,7 +486,7 @@ progress{accent-color:var(--rose)}
 .qr-box{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qr-box canvas,.qr-box img{width:220px;height:220px;background:#fff;border-radius:14px;padding:8px}
 .lang-btn{min-width:58px;justify-content:center}
 .install-note{display:none}.install-note.show{display:block}
-@media (max-width:900px){.tools.five{grid-template-columns:1fr 1fr}.tools.five .search{grid-column:1/-1}.wheel-wrap{grid-template-columns:1fr}.price-range input{width:82px}}
+@media (max-width:900px){.tools.five{grid-template-columns:1fr 1fr}.tools.five .search{grid-column:1/-1}.price-range input{width:82px}}
 @media (max-width:560px){.ops-grid{grid-template-columns:minmax(0,1fr)}.compare-table img{width:72px;height:72px}.compare-table th,.compare-table td{padding:7px;font-size:.88rem}.qr-box canvas,.qr-box img{width:190px;height:190px}}
 
 /* Cotizador universal + archivo de documentos */
@@ -679,20 +675,8 @@ progress{accent-color:var(--rose)}
     </section>
 
     <section class="block" id="beneficios">
-      <div class="sec-head"><div><h2>Ruleta y puntos NightX</h2><p>Descuentos chicos para productos digitales, con reglas claras y confirmación por WhatsApp.</p></div></div>
+      <div class="sec-head"><div><h2>Puntos NightX</h2><p>Consulta los puntos de tus compras digitales con tu código personal de cliente.</p></div></div>
       <div class="feature-grid">
-        <div class="feature-card">
-          <h3>Ruleta de descuento</h3>
-          <div class="wheel-wrap">
-            <div><div class="wheel-pointer">▼</div><div class="wheel" id="wheel" aria-hidden="true"></div></div>
-            <div>
-              <p id="roulette-note">Gira y gana un código de descuento para tu carrito digital.</p>
-              <button class="btn btn-primary" id="btn-spin" type="button">Girar ruleta</button>
-              <div class="quote-out" id="roulette-out" aria-live="polite"></div>
-              <p><small>Sin servidor, el límite de giros se guarda en este dispositivo y no es infalible contra abuso. El código se valida contra los cupones publicados y Eduardo confirma el descuento al cerrar el pedido por WhatsApp.</small></p>
-            </div>
-          </div>
-        </div>
         <div class="feature-card">
           <h3>Puntos de cliente frecuente · solo digital</h3>
           <p>Eduardo te entrega un <b>código personal de cliente</b> al registrar tus compras digitales. Aquí consultas tu saldo sin publicar tu teléfono ni tus datos: la página solo guarda una huella anónima del código.</p>
@@ -1258,17 +1242,7 @@ progress{accent-color:var(--rose)}
         </div>
 
         <div class="panel">
-          <h3>Ruleta de descuento</h3>
-          <p style="color:var(--muted);line-height:1.55">Cada premio apunta a un cupón publicado. Premios chicos, probabilidad y tope editables. Sin servidor no es infalible: tú confirmas el código por WhatsApp.</p>
-          <div class="form-grid">
-            <div class="field"><label for="roulette-days">1 giro cada (días)</label><input id="roulette-days" type="number" min="0" step="1"></div>
-            <div class="field"><label for="roulette-title">Texto de la ruleta</label><input id="roulette-title"></div>
-          </div>
-          <label class="check"><input type="checkbox" id="roulette-active"> Ruleta activa</label>
-          <div id="roulette-prizes"></div>
-          <div class="mini-row"><button class="btn btn-ghost btn-sm" id="btn-roulette-add" type="button">Agregar premio</button><button class="btn btn-primary btn-sm" id="btn-roulette-save" type="button">Guardar ruleta</button></div>
-
-          <h3 style="margin-top:24px">Temporada</h3>
+          <h3>Temporada</h3>
           <div class="form-grid">
             <div class="field"><label for="season-kind">Tema</label><select id="season-kind"><option value="">Normal</option><option value="navidad">Navidad</option><option value="regreso">Regreso a clases</option><option value="halloween">Halloween</option><option value="custom">Personalizada</option></select></div>
             <div class="field"><label for="season-title">Título del banner</label><input id="season-title" placeholder="🎄 Navidad NightX"></div>
@@ -1556,7 +1530,7 @@ progress{accent-color:var(--rose)}
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn btn-ghost btn-sm" type="button" data-adm-go="productos">Productos y portadas</button>
     <button class="btn btn-ghost btn-sm" type="button" data-adm-go="cotizador">🧮 Cotizador universal</button>
-    <button class="btn btn-ghost btn-sm" type="button" data-adm-go="marketing">Cupones, ruleta y puntos</button>
+    <button class="btn btn-ghost btn-sm" type="button" data-adm-go="marketing">Cupones y puntos</button>
     <button class="btn btn-ghost btn-sm" type="button" data-adm-go="operacion">Clientes, inventario y agenda</button>
     <button class="btn btn-ghost btn-sm" type="button" data-adm-go="collages">Collages para vender</button>
     <button class="btn btn-ghost btn-sm" type="button" id="adm-invitaciones">Invitaciones — panel del dueño</button>
@@ -1638,7 +1612,7 @@ progress{accent-color:var(--rose)}
   <header><h2>Tu pedido</h2><button class="icon-btn" id="btn-cart-close" type="button" aria-label="Cerrar carrito">✕</button></header>
   <div class="body">
     <div id="cart-items"></div>
-    <div class="field" style="margin-top:16px"><label for="cart-coupon">Cupón / código de puntos / ruleta</label>
+    <div class="field" style="margin-top:16px"><label for="cart-coupon">Cupón / código de puntos</label>
       <div class="coupon-row"><input id="cart-coupon" placeholder="Escribe tu código" autocomplete="off"><button class="btn btn-primary btn-sm" id="btn-coupon-apply" type="button">Aplicar</button></div>
       <small id="coupon-msg" class="msg" aria-live="polite"></small>
       <small>Mayoreo digital 3/5/10 se calcula solo. Con cupón se aplica el mejor descuento con tope, para cuidar el precio mínimo.</small>
@@ -2393,7 +2367,7 @@ function receiptHTML(s){
     +'<tr><td><b>Total</b></td><td class="r"><b>'+fmt(s.totalMXN,'MXN')+'</b> ≈ '+fmt(s.totalUSD,'USD')+'</td></tr>'
     +'<tr><td>Pago</td><td class="r">'+esc(s.payment)+(s.status==='pendiente'?' · Pendiente':s.received?' · Recibido '+fmt(s.received,'MXN')+' · Cambio '+fmt(s.change,'MXN'):'')+'</td></tr>'
     +(s.status==='pendiente'?'<tr><td>Anticipo</td><td class="r">'+fmt(s.anticipo||0,'MXN')+'</td></tr><tr><td><b>Saldo por pagar</b></td><td class="r"><b>'+fmt(s.saldo||0,'MXN')+'</b></td></tr>':'')
-    +'</table>'
+    +'</table>'+pointsTicketHTML(s)
     +'<div>Gracias por tu compra 🌙 Pedidos por WhatsApp: 786 262 6980</div>'
     +'<div style="color:#8a5a68;font-size:.82rem">Recibo de venta; no es factura fiscal CFDI.</div>';
 }
@@ -2403,6 +2377,7 @@ $('#btn-receipt-wa').onclick=()=>{if(!lastSale)return;const s=lastSale;
   const text='🌙 NightX-Store · Nota '+s.folio+'\n'+s.items.map(t=>'• '+t.name+' x'+t.qty+' — '+fmt(t.priceMXN*t.qty,'MXN')).join('\n')
     +'\nTotal: '+fmt(s.totalMXN,'MXN')+' ≈ '+fmt(s.totalUSD,'USD')+'\nPago: '+s.payment
     +(s.status==='pendiente'?'\nAnticipo: '+fmt(s.anticipo||0,'MXN')+'\nSaldo por pagar: '+fmt(s.saldo||0,'MXN'):'')
+    +(pointsTicketLines(s).length?'\n'+pointsTicketLines(s).join('\n'):'')
     +'\n¡Gracias por tu compra!';
   window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank')};
 let lastPrint={html:'',title:'documento'};
@@ -2420,7 +2395,7 @@ $('#btn-receipt-print').onclick=()=>{if(lastSale)printHTML('<div class="receipt"
 $('#btn-receipt-dl').onclick=()=>{if(!lastSale)return;download('nota-'+lastSale.folio+'.html','<!doctype html><html lang="es"><meta charset="utf-8"><title>Nota '+lastSale.folio+'</title><style>body{font-family:system-ui;padding:28px;max-width:560px;margin:auto}.receipt{border:1px solid #ddd;border-radius:14px;padding:20px;line-height:1.55;position:relative}.receipt img.mark{display:none}.receipt h3{color:#8f1230;margin:0}.receipt table{width:100%;border-collapse:collapse}.receipt td{padding:5px 0;border-bottom:1px dashed #e5c3cc}.receipt .r{text-align:right}</style><div class="receipt">'+receiptHTML(lastSale)+'</div>','text/html;charset=utf-8');toast('Nota descargada como archivo HTML.')};
 $('#btn-receipt-png').onclick=()=>{if(lastSale)receiptPNG(lastSale)};
 function receiptPNG(s){
-  const W=760,lineH=34,rows=s.items.length+(s.status==='pendiente'?9:7),H=300+rows*lineH;
+  const W=760,lineH=34,rows=s.items.length+(s.status==='pendiente'?9:7)+pointsTicketLines(s).length,H=300+rows*lineH;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   const img=new Image();img.src=emblemSrc();
@@ -2443,6 +2418,7 @@ function receiptPNG(s){
     row('TOTAL',fmt(s.totalMXN,'MXN')+' ≈ '+fmt(s.totalUSD,'USD'),true);
     row('Pago',s.payment+(s.status==='pendiente'?' · Pendiente':s.received?' · Cambio '+fmt(s.change,'MXN'):''));
     if(s.status==='pendiente'){row('Anticipo',fmt(s.anticipo||0,'MXN'));row('SALDO POR PAGAR',fmt(s.saldo||0,'MXN'),true)}
+    pointsTicketLines(s).forEach(line=>row(line,'',true));
     x.fillStyle='#5c3a44';x.font='600 22px Manrope,sans-serif';
     x.fillText('Gracias por tu compra 🌙 WhatsApp 786 262 6980',40,y+26);
     x.font='500 19px Manrope,sans-serif';x.fillText('Recibo de venta; no es factura fiscal CFDI.',40,y+58);
@@ -2496,14 +2472,14 @@ document.addEventListener('click',e=>{
         s.anticipo=(s.anticipo||0)+monto;s.saldo=Math.max(0,(s.saldo||0)-monto);
         s.abonos=(s.abonos||[]).concat([{ts:new Date().toISOString(),monto}]);
         if(s.saldo<=0.004){s.saldo=0;s.status='pagado';s.anticipo=s.totalMXN;s.paidAt=new Date().toISOString()}
-        LS.set('nx_sales',sales);renderSales();lastSale=s;showReceipt(s);
+        awardSalePoints(s);LS.set('nx_sales',sales);savePriv();renderSales();renderClients();lastSale=s;showReceipt(s);
         toast(s.status==='pagado'?'Apartado '+s.folio+' liquidado ✓':'Abono registrado ✓ Saldo: '+fmt(s.saldo,'MXN'));
       });}
   if(note){lastSale=sales.find(s=>s.folio===note.dataset.saleNote);if(lastSale)showReceipt(lastSale)}
   if(paid){const s=sales.find(x=>x.folio===paid.dataset.salePaid);
     if(s)confirmBox('Marcar como pagada','La venta '+s.folio+' tiene saldo de '+fmt(s.saldo||0,'MXN')+'. ¿Ya te lo pagaron completo?',()=>{
-      s.status='pagado';s.anticipo=s.totalMXN;s.saldo=0;s.paidAt=new Date().toISOString();
-      LS.set('nx_sales',sales);renderSales();toast('Venta '+s.folio+' marcada como pagada ✓')});}
+      s.status='pagado';s.anticipo=s.totalMXN;s.saldo=0;s.paidAt=new Date().toISOString();awardSalePoints(s);
+      LS.set('nx_sales',sales);savePriv();renderSales();renderClients();lastSale=s;showReceipt(s);toast('Venta '+s.folio+' marcada como pagada ✓')});}
   if(del)confirmBox('Borrar venta','Se eliminará la venta '+del.dataset.saleDel+' del registro de este navegador.',()=>{
     sales=sales.filter(s=>s.folio!==del.dataset.saleDel);LS.set('nx_sales',sales);renderSales();toast('Venta eliminada.')});
 });
@@ -3647,7 +3623,7 @@ $('#btn-change-pass').onclick=async()=>{
 
 /* ═════════ Funciones 2–40 + Servicios + cotizador ═════════
    Público (se publica en catalogo.json): cupones, servicios, reseñas, FAQ,
-   temporada, mayoreo, ruleta, tarifas, saldos de puntos anonimizados.
+   temporada, mayoreo, tarifas, saldos de puntos anonimizados.
    Privado (solo este navegador/respaldo): ventas, clientes, teléfonos,
    puntos reales, inventario, gastos, agenda, plantillas y estadísticas. */
 const PWA_SW=`const CACHE='nightx-store-v5';
@@ -3686,7 +3662,7 @@ const DEFAULT_FAQ=[
  {id:'faq-recoger',q:'¿Dónde recojo impresiones y papelería?',a:'La recogida es a domicilio, acordando día y hora por WhatsApp, ya que no hay horario fijo de atención.'},
  {id:'faq-desde',q:'¿Por qué algunos precios dicen «desde»?',a:'Son productos de «paga lo que quieras» con precio mínimo, como en Ko-fi. Puedes pagar el mínimo o apoyar con un poco más si gustas.'},
  {id:'faq-no-listado',q:'¿Puedo pedir algo que no está en el catálogo?',a:'Sí. Con el pedido personalizado buscamos libros, archivos, música, películas o recursos difíciles de encontrar, y también hacemos etiquetas, investigaciones e invitaciones a tu medida.'},
- {id:'faq-cupon',q:'¿Cómo uso un cupón, la ruleta o mis puntos?',a:'Escribe el código en el carrito antes de enviar tu pedido. El mayoreo digital 3/5/10 se calcula solo; con cupón se aplica el mejor descuento con un tope para cuidar el precio mínimo. Eduardo confirma el total por WhatsApp.'},
+ {id:'faq-cupon',q:'¿Cómo uso un cupón o mis puntos?',a:'Escribe el código en el carrito antes de enviar tu pedido. El mayoreo digital 3/5/10 se calcula solo; con cupón se aplica el mejor descuento con un tope para cuidar el precio mínimo. Eduardo confirma el total por WhatsApp.'},
  {id:'faq-problema',q:'¿Qué pasa si no me llega mi producto digital?',a:'Escríbenos por WhatsApp con tu comprobante y el correo o número donde debía llegar. Revisamos el envío y te lo reenviamos o resolvemos el problema.'},
  {id:'faq-moneda',q:'¿Los precios en MXN y USD son exactos?',a:'La conversión usa el tipo de cambio mostrado en la página y es aproximada; el total final se confirma por WhatsApp antes de pagar.'}
 ];
@@ -3699,18 +3675,16 @@ function normalizeCatalog(cat){
   if(st.transferInfo===undefined)st.transferInfo='';
   st.season=Object.assign({active:false,kind:'',title:'',text:''},st.season||{});
   st.wholesale=Object.assign({active:true,t3:5,t5:10,t10:15,floorPct:75,capPct:20},st.wholesale||{});
-  st.roulette=Object.assign({active:true,days:7,title:'Gira y gana un código de descuento para tu carrito digital.',prizes:[
-    {label:'5% en digital',code:'RULETA5',weight:55},{label:'10% en digital',code:'RULETA10',weight:15},{label:'Sin premio esta vez',code:'',weight:30}]},st.roulette||{});
+  delete st.roulette;
   st.points=Object.assign({earnPerMXN:10,valueMXN:1},st.points||{});
   st.rates=Object.assign({researchBase:120,researchPage:30,labelSetup:60,labelUnit:3,inviteSimple:250,inviteFull:450,invitePremium:800,printPage:3,hour:100},st.rates||{});
   if(!Array.isArray(cat.coupons))cat.coupons=[
     {id:'cp-nightx5',code:'NIGHTX5',kind:'pct',value:5,min:100,cap:50,expires:'',uses:0,used:0,type:'d',cat:'',active:1},
-    {id:'cp-ruleta5',code:'RULETA5',kind:'pct',value:5,min:80,cap:40,expires:'',uses:0,used:0,type:'d',cat:'',active:1},
-    {id:'cp-ruleta10',code:'RULETA10',kind:'pct',value:10,min:150,cap:80,expires:'',uses:0,used:0,type:'d',cat:'',active:1}
   ];
   if(!Array.isArray(cat.services))cat.services=structuredClone(DEFAULT_SERVICES);
   if(!Array.isArray(cat.reviews))cat.reviews=[];
   if(!Array.isArray(cat.faq))cat.faq=structuredClone(DEFAULT_FAQ);
+  cat.faq.forEach(f=>{if(f&&typeof f.q==='string')f.q=f.q.replace('un cupón, la \u0072uleta o mis puntos','un cupón o mis puntos')});
   if(!Array.isArray(cat.bestSellerIds))cat.bestSellerIds=[];
   if(!Array.isArray(cat.pointsPublic))cat.pointsPublic=[];
   return cat;
@@ -4061,7 +4035,6 @@ renderStore=function(){
   $('#paquetes').hidden=!bundles.length;
   $('#bundles-grid').innerHTML=bundles.map(cardHTML).join('');
   renderSeason();renderFaqReviewsPayments();renderCompareBar();applyI18n();
-  $('#roulette-note').textContent=(S().roulette&&S().roulette.title)||'Gira y gana un código de descuento para tu carrito digital.';
   $('#points-wa').href=waLink('Hola NightX-Store 🌙 Quiero consultar/canjear mis puntos de cliente frecuente. Mi código es: ');
 };
 $('#btn-clear-personal').onclick=()=>{favorites.clear();recent=[];LS.set('nx_favorites',[]);LS.set('nx_recent',[]);renderStore();toast('Favoritos e historial borrados de este dispositivo.')};
@@ -4145,31 +4118,7 @@ $('#request-form').addEventListener('submit',e=>{
   window.open(waLink(lines.join('\n')),'_blank');
 });
 
-/* ───── Ruleta y puntos (sin servidor, reglas claras) ───── */
-let wheelRotation=0,spinning=false;
-$('#btn-spin').onclick=()=>{
-  const cfg=S().roulette||{};if(!cfg.active)return toast('La ruleta está desactivada por ahora.');
-  if(spinning)return;
-  const days=+cfg.days||0,last=+LS.get('nx_roulette_last',0);
-  if(days>0&&last&&Date.now()-last<days*86400000){
-    const next=new Date(last+days*86400000);
-    $('#roulette-out').innerHTML='Ya giraste en este dispositivo. Puedes volver el <b>'+next.toLocaleDateString('es-MX')+'</b>. Si ya tienes código, úsalo en el carrito.';
-    return;
-  }
-  const prizes=(cfg.prizes||[]).filter(p=>(+p.weight||0)>0);
-  if(!prizes.length)return toast('La ruleta aún no tiene premios configurados.');
-  const total=prizes.reduce((a,p)=>a+(+p.weight||0),0);let roll=Math.random()*total,prize=prizes[0];
-  for(const p of prizes){roll-=+p.weight||0;if(roll<=0){prize=p;break}}
-  spinning=true;wheelRotation+=1440+Math.floor(Math.random()*360);
-  $('#wheel').style.transform='rotate('+wheelRotation+'deg)';
-  $('#roulette-out').textContent='Girando…';
-  setTimeout(()=>{
-    spinning=false;LS.set('nx_roulette_last',Date.now());
-    if(prize.code){
-      $('#roulette-out').innerHTML='🎉 Ganaste: <b>'+esc(prize.label)+'</b><br>Código: <b>'+esc(prize.code)+'</b><br><button class="btn btn-primary btn-sm" data-apply-code="'+esc(prize.code)+'" type="button" style="margin-top:9px">Usar en mi carrito</button><p><small>Se valida contra cupones publicados y Eduardo confirma el descuento por WhatsApp.</small></p>';
-    }else $('#roulette-out').innerHTML='Esta vez no tocó premio. Puedes revisar las ofertas y el mayoreo digital 3/5/10.';
-  },4300);
-};
+/* ───── Puntos de cliente frecuente (sin servidor, reglas claras) ───── */
 async function pointsHash(code){
   const clean=String(code||'').trim().toUpperCase();
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nightx-points:'+clean));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -4265,6 +4214,50 @@ const phoneDigits=v=>String(v||'').replace(/\D/g,'');
 const waTo=(phone,text)=>{const d=phoneDigits(phone);const full=d.length===10?'52'+d:d;return 'https://wa.me/'+full+'?text='+encodeURIComponent(text)};
 const todayISO=()=>new Date().toISOString().slice(0,10);
 function clientByCode(code){return PRIV.clients.find(c=>String(c.code||'').toUpperCase()===String(code||'').trim().toUpperCase())}
+
+function saleDigitalNetMXN(sale){
+  const items=(sale&&sale.items)||[];
+  const digital=items.filter(t=>t.type==='d').reduce((a,t)=>a+Math.max(0,+t.priceMXN||0)*Math.max(0,+t.qty||0),0);
+  const subtotal=+sale?.subtotal||items.reduce((a,t)=>a+Math.max(0,+t.priceMXN||0)*Math.max(0,+t.qty||0),0);
+  const discount=Math.min(Math.max(0,+sale?.discount||0),subtotal);
+  return subtotal>0?digital*(subtotal-discount)/subtotal:0;
+}
+function pointsEarnedForSale(sale){
+  const per=Math.max(1,+(typeof S==='function'?S().points?.earnPerMXN:10)||10);
+  return Math.floor(saleDigitalNetMXN(sale)/per);
+}
+function clientForSale(sale){
+  if(!sale||typeof PRIV==='undefined'||!Array.isArray(PRIV.clients))return null;
+  return PRIV.clients.find(c=>sale.clientId&&c.id===sale.clientId)
+    ||(sale.clientCode?clientByCode(sale.clientCode):null)
+    ||PRIV.clients.find(c=>sale.clientPhone&&c.phone&&phoneDigits(c.phone)===phoneDigits(sale.clientPhone))
+    ||PRIV.clients.find(c=>sale.client&&norm(c.name)===norm(sale.client))||null;
+}
+function awardSalePoints(sale){
+  if(!sale||sale.pointsAwarded||sale.status!=='pagado')return 0;
+  const client=clientForSale(sale);if(!client)return 0;
+  const earned=pointsEarnedForSale(sale);
+  client.points=Math.max(0,+client.points||0)+earned;
+  sale.clientId=client.id;sale.clientCode=client.code||sale.clientCode||'';
+  sale.pointsEarned=earned;sale.pointsBalance=client.points;sale.pointsAwarded=true;
+  delete sale.pointsPendingEarn;
+  return earned;
+}
+function pointsTicketLines(sale){
+  if(!sale)return[];
+  if(sale.status==='pendiente'&&sale.pointsBalance!=null&&sale.pointsPendingEarn!=null)
+    return['⭐ Puntos que ganarás al liquidar: '+sale.pointsPendingEarn,
+           'Total de puntos actual: '+sale.pointsBalance];
+  if(sale.pointsBalance!=null)
+    return['⭐ Puntos ganados en esta compra: '+(+sale.pointsEarned||0),
+           'Total de puntos: '+sale.pointsBalance];
+  if(sale.pointsEarned)return['⭐ Puntos ganados en esta compra: '+sale.pointsEarned];
+  return[];
+}
+function pointsTicketHTML(sale){
+  const lines=pointsTicketLines(sale);
+  return lines.length?'<div style="font-weight:900;margin:10px 0">'+lines.map(esc).join('<br>')+'</div>':'';
+}
 function clientSales(client){
   return sales.filter(s=>s.clientId===client.id||(client.code&&s.clientCode===client.code)||(client.phone&&phoneDigits(s.clientPhone)===phoneDigits(client.phone))||norm(s.client)===norm(client.name));
 }
@@ -4319,7 +4312,7 @@ function renderClients(){
       +'<button class="btn btn-ghost btn-sm" data-client-points="'+c.id+'" data-delta="10" type="button">+10 pts</button>'
       +'<button class="btn btn-ghost btn-sm" data-client-points="'+c.id+'" data-delta="-10" type="button">−10 pts</button>'
       +'<button class="btn btn-primary btn-sm" data-client-redeem="'+c.id+'" type="button">Canjear puntos</button>'
-      +(c.phone?'<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+waTo(c.phone,'Hola '+c.name+' 🌙 Te escribo de NightX-Store.\n\n⭐ Tu código personal de puntos es: '+(c.code||'—')+'\nTienes '+available+' puntos ≈ '+fmt(available*(S().points.valueMXN||1),'MXN')+' en productos digitales.\n\nPara consultar tu saldo, entra a la tienda en la sección Ruleta y puntos y escribe tu código.\nPara canjearlos, mándame mensaje por aquí y te genero tu cupón personal.'+(saldo?'\n\nTu saldo pendiente es '+fmt(saldo,'MXN')+'.':''))+'">WhatsApp</a>':'')
+      +(c.phone?'<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+waTo(c.phone,'Hola '+c.name+' 🌙 Te escribo de NightX-Store.\n\n⭐ Tu código personal de puntos es: '+(c.code||'—')+'\nTienes '+available+' puntos ≈ '+fmt(available*(S().points.valueMXN||1),'MXN')+' en productos digitales.\n\nPara consultar tu saldo, entra a la tienda en la sección Puntos NightX y escribe tu código.\nPara canjearlos, mándame mensaje por aquí y te genero tu cupón personal.'+(saldo?'\n\nTu saldo pendiente es '+fmt(saldo,'MXN')+'.':''))+'">WhatsApp</a>':'')
       +'<button class="btn btn-danger btn-sm" data-client-del="'+c.id+'" type="button">Borrar</button></div></div>';
   }).join('')||'<p style="color:var(--muted)">Aún no hay clientes frecuentes. Agrega el primero y dale su código de puntos.</p>';
   const pending=PRIV.pointsPending.filter(x=>x.status==='reservado');
@@ -4489,7 +4482,7 @@ function renderOperation(){
 }
 
 
-/* ───── POS Marketing: cupones, ruleta, servicios, QR, publicaciones ───── */
+/* ───── POS Marketing: cupones, temporada, servicios, QR, publicaciones ───── */
 function renderCoupons(){
   $('#coupon-list').innerHTML=(CAT.coupons||[]).map(c=>'<div class="mini-item"><b>'+esc(c.code)+'</b> · '+(c.kind==='pct'?c.value+'%':fmt(c.value,'MXN'))
     +'<br><small>'+(c.active?'Activo':'Inactivo')+' · '+(c.type==='d'?'solo digital':c.type==='f'?'solo físico':c.type==='s'?'solo servicios':'todo')+(c.cat?' · '+esc(c.cat):'')
@@ -4517,24 +4510,10 @@ $('#btn-save-wholesale').onclick=()=>{
     floorPct:Math.min(100,Math.max(50,+$('#ws-floor').value||75)),capPct:Math.max(0,+$('#ws-cap').value||20)};
   markDirty();renderCart();toast('Mayoreo guardado ✓ Publica el catálogo para reflejarlo.');
 };
-function renderRouletteSeason(){
-  const cfg=S().roulette;
-  $('#roulette-days').value=cfg.days;$('#roulette-title').value=cfg.title||'';$('#roulette-active').checked=!!cfg.active;
-  $('#roulette-prizes').innerHTML=(cfg.prizes||[]).map((p,i)=>'<div class="form-grid" data-prize-row="'+i+'">'
-    +'<div class="field"><label>Premio</label><input data-prize-label aria-label="Premio de ruleta" value="'+esc(p.label)+'"></div>'
-    +'<div class="field"><label>Código cupón</label><input data-prize-code aria-label="Código cupón de ruleta" value="'+esc(p.code||'')+'" style="text-transform:uppercase"></div>'
-    +'<div class="field"><label>Probabilidad (peso)</label><input data-prize-weight aria-label="Probabilidad del premio" type="number" min="0" step="1" value="'+(+p.weight||0)+'"></div>'
-    +'<div class="field"><label>&nbsp;</label><button class="btn btn-danger btn-sm" data-prize-del="'+i+'" type="button">Quitar premio</button></div></div>').join('');
+function renderSeasonAdmin(){
   const season=S().season;
   $('#season-kind').value=season.kind||'';$('#season-title').value=season.title||'';$('#season-text').value=season.text||'';$('#season-active').checked=!!season.active;
 }
-$('#btn-roulette-add').onclick=()=>{S().roulette.prizes.push({label:'5% en digital',code:'RULETA5',weight:10});renderRouletteSeason()};
-$('#btn-roulette-save').onclick=()=>{
-  const prizes=$$('[data-prize-row]').map(row=>({label:row.querySelector('[data-prize-label]').value.trim(),
-    code:row.querySelector('[data-prize-code]').value.trim().toUpperCase(),weight:Math.max(0,parseFloat(row.querySelector('[data-prize-weight]').value)||0)})).filter(p=>p.label&&p.weight>0);
-  S().roulette={active:$('#roulette-active').checked,days:Math.max(0,parseInt($('#roulette-days').value)||0),title:$('#roulette-title').value.trim(),prizes};
-  markDirty();renderStore();toast('Ruleta guardada ✓ Revisa que cada código exista como cupón activo.');
-};
 $('#btn-save-season').onclick=()=>{
   S().season={active:$('#season-active').checked,kind:$('#season-kind').value,title:$('#season-title').value.trim(),text:$('#season-text').value.trim()};
   markDirty();renderStore();toast('Temporada guardada ✓ Publica el catálogo para reflejarla.');
@@ -4681,7 +4660,7 @@ function renderMarketing(){
   const bundleCat=$('#bundle-cat');const bv=bundleCat.value;
   bundleCat.innerHTML=CAT.categories.map(c=>'<option>'+esc(c)+'</option>').join('');
   if(bv)bundleCat.value=bv;
-  renderCoupons();renderRouletteSeason();renderServicesPos();renderBundlePicker();renderReviewsFaqPos();renderPaymentsRates();
+  renderCoupons();renderSeasonAdmin();renderServicesPos();renderBundlePicker();renderReviewsFaqPos();renderPaymentsRates();
 }
 
 
@@ -4761,7 +4740,6 @@ document.addEventListener('click',async e=>{
   if(el=q('[data-coupon-edit]')){const c=CAT.coupons.find(x=>x.id===el.dataset.couponEdit);if(c){$('#coupon-id').value=c.id;$('#coupon-code').value=c.code;$('#coupon-kind').value=c.kind;$('#coupon-value').value=c.value;$('#coupon-min').value=c.min||0;$('#coupon-cap').value=c.cap||0;$('#coupon-expires').value=c.expires||'';$('#coupon-uses').value=c.uses||0;$('#coupon-type').value=c.type||'';$('#coupon-cat').value=c.cat||'';$('#coupon-active').checked=!!c.active;$('#coupon-form').scrollIntoView({behavior:'smooth'})}}
   if(el=q('[data-coupon-copy]')){try{await navigator.clipboard.writeText(el.dataset.couponCopy);toast('Código copiado ✓')}catch(err){toast('No se pudo copiar.')} }
   if(el=q('[data-coupon-del]')){CAT.coupons=CAT.coupons.filter(x=>x.id!==el.dataset.couponDel);markDirty();renderCoupons();renderCart()}
-  if(el=q('[data-prize-del]')){S().roulette.prizes.splice(+el.dataset.prizeDel,1);renderRouletteSeason()}
   if(el=q('[data-service-edit]')){const x=CAT.services.find(v=>v.id===el.dataset.serviceEdit);if(x){$('#service-id').value=x.id;$('#service-title').value=x.title;$('#service-desc').value=x.desc||'';$('#service-price').value=x.priceMXN??'';$('#service-img').value=x.img||'';$('#service-link').value=x.link||'';$('#service-button').value=x.button||'';$('#service-msg').value=x.msg||'';$('#service-active').checked=x.active!==0;$('#service-form').scrollIntoView({behavior:'smooth'})}}
   if(el=q('[data-service-del]')){CAT.services=CAT.services.filter(x=>x.id!==el.dataset.serviceDel);markDirty();renderServicesPos();renderStore()}
   if(el=q('[data-review-edit]')){const x=CAT.reviews.find(v=>v.id===el.dataset.reviewEdit);if(x){$('#review-id').value=x.id;$('#review-name').value=x.name;$('#review-stars').value=x.stars;$('#review-text').value=x.text}}
@@ -4822,10 +4800,12 @@ doCharge=function(status){
     if(inv)inventoryMove(inv,-t.qty,'Venta '+sale.folio+' −'+t.qty);
     if(t.productId)trackStat('order',t.productId);
   });
-  const digitalTotal=beforeItems.filter(t=>t.type==='d').reduce((a,t)=>a+t.priceMXN*t.qty,0);
-  if(client&&digitalTotal>0&&sale.status==='pagado'){
-    const earned=Math.floor(digitalTotal/(S().points.earnPerMXN||10));
-    if(earned>0){client.points=(+client.points||0)+earned;sale.pointsEarned=earned;toast('Venta registrada ✓ '+client.name+' ganó '+earned+' puntos digitales.')}
+  if(client&&sale.status==='pagado'){
+    const earned=awardSalePoints(sale);
+    if(earned>0)toast('Venta registrada ✓ '+client.name+' ganó '+earned+' puntos. Total: '+sale.pointsBalance+' puntos.');
+  }else if(client&&sale.status==='pendiente'){
+    sale.pointsEarned=0;sale.pointsBalance=Math.max(0,+client.points||0);
+    sale.pointsPendingEarn=pointsEarnedForSale(sale);
   }
   LS.set('nx_sales',sales);savePriv();
   $('#ticket-phone').value='';$('#ticket-code').value='';delete PRIV.ticketClient;savePriv();
@@ -5086,22 +5066,21 @@ cleanPageHTML=function(){
   const html=_cleanPageHTML();
   const doc=new DOMParser().parseFromString(html,'text/html');
   const clear=['#offers-grid','#new-best-grid','#favorites-grid','#bundles-grid','#reviews-grid','#faq-list','#payment-grid',
-    '#season-banner','#quote-out','#roulette-out','#points-out','#coupon-msg','#cart-pay-actions','#compare-body',
+    '#season-banner','#quote-out','#points-out','#coupon-msg','#cart-pay-actions','#compare-body',
     '#cash-summary','#expense-list','#client-list','#client-list-pos','#inventory-alerts','#inventory-list','#agenda-list','#template-list',
-    '#waitlist-list','#stats-list','#coupon-list','#roulette-prizes','#service-list','#bundle-picker','#bundle-summary',
+    '#waitlist-list','#stats-list','#coupon-list','#service-list','#bundle-picker','#bundle-summary',
     '#review-list','#faq-list-pos','#qr-box','#qr-status','#csv-preview','#full-backup-status','#backup-reminder','#best-status','#pdf-status'];
   clear.forEach(sel=>{const el=doc.querySelector(sel);if(el)el.innerHTML=''});
   doc.querySelectorAll('input,textarea').forEach(i=>{
     i.removeAttribute('value');if(i.tagName==='TEXTAREA')i.textContent='';
     if(i.type==='checkbox'){
-      if(['pf-active','coupon-active','service-active','ws-active','roulette-active','pf-wholesale'].includes(i.id))i.setAttribute('checked','');
+      if(['pf-active','coupon-active','service-active','ws-active','pf-wholesale'].includes(i.id))i.setAttribute('checked','');
       else i.removeAttribute('checked');
     }
   });
   doc.querySelectorAll('select').forEach(sel=>{sel.querySelectorAll('option[selected]').forEach(o=>o.removeAttribute('selected'))});
   const season=doc.querySelector('#season-banner');if(season)season.classList.remove('show');
   const compare=doc.querySelector('#compare-bar');if(compare)compare.classList.remove('show');
-  const wheel=doc.querySelector('#wheel');if(wheel)wheel.removeAttribute('style');
   const pt2=doc.querySelector('#prompt-title');if(pt2)pt2.textContent='Registrar abono';
   const px=doc.querySelector('#prompt-text');if(px)px.textContent='';
   const py=doc.querySelector('#btn-prompt-yes');if(py)py.textContent='Registrar abono';
@@ -5590,6 +5569,7 @@ function saleDoc(s){
     subtotal:s.subtotal,discount:s.discount||0,totalMXN:s.totalMXN,totalUSD:s.totalUSD,
     anticipo:s.anticipo??s.totalMXN,saldo:s.saldo||0,payment:s.payment||'',status:s.status||'pagado',
     notes:s.notes||'',quoteFolio:s.quoteFolio||'',source:'POS',saleFolio:s.folio,abonos:s.abonos||[],
+    pointsEarned:s.pointsEarned,pointsBalance:s.pointsBalance,pointsPendingEarn:s.pointsPendingEarn,
     paidAt:s.paidAt||'',validatedAt:s.validatedAt||''};
 }
 function allDocs(){
@@ -5624,6 +5604,7 @@ function docText(doc){
   else if(doc.type!=='cotizacion')lines.push('Estado: '+docStatusLabel(doc));
   if(doc.payment)lines.push('Pago: '+doc.payment);
   if(doc.validUntil)lines.push('Vigencia: hasta el '+new Date(doc.validUntil).toLocaleDateString('es-MX'));
+  pointsTicketLines(doc).forEach(line=>lines.push(line));
   if(doc.notes)lines.push('Notas: '+doc.notes);
   lines.push('',doc.type==='cotizacion'
     ?'Cotización orientativa; precio y disponibilidad se confirman por WhatsApp.'
@@ -5655,7 +5636,7 @@ function docHTML(doc){
     +'<tr><td>Estado</td><td class="r">'+esc(docStatusLabel(doc))+(doc.payment?' · '+esc(doc.payment):'')+'</td></tr>'
     +((doc.anticipo||0)>0&&(doc.saldo||0)>0?'<tr><td>Anticipo</td><td class="r">'+fmt(doc.anticipo,'MXN')+'</td></tr><tr><td><b>Saldo por pagar</b></td><td class="r"><b>'+fmt(doc.saldo,'MXN')+'</b></td></tr>':'')
     +(doc.validUntil?'<tr><td>Vigencia</td><td class="r">Hasta el '+new Date(doc.validUntil).toLocaleDateString('es-MX')+'</td></tr>':'')
-    +'</table>'
+    +'</table>'+pointsTicketHTML(doc)
     +(doc.notes?'<div><b>Notas:</b> '+esc(doc.notes)+'</div>':'')
     +((PRIV.fiscal||{}).notes?'<div>'+esc(PRIV.fiscal.notes)+'</div>':'')
     +'<div>Gracias por tu compra 🌙 Pedidos por WhatsApp: 786 262 6980</div>'
@@ -5689,6 +5670,7 @@ async function docCanvas(doc){
   rows.push({a:'Estado',b:docStatusLabel(doc)+(doc.payment?' · '+doc.payment:'')});
   if((doc.anticipo||0)>0&&(doc.saldo||0)>0){rows.push({a:'Anticipo',b:fmt(doc.anticipo,'MXN')});rows.push({a:'SALDO POR PAGAR',b:fmt(doc.saldo,'MXN'),bold:true})}
   if(doc.validUntil)rows.push({a:'Vigencia',b:'Hasta el '+new Date(doc.validUntil).toLocaleDateString('es-MX')});
+  pointsTicketLines(doc).forEach(line=>rows.push({a:line,b:'',bold:true}));
   const notes=doc.notes?wrapCanvasText(Object.assign(measure,{font:'500 22px Manrope,sans-serif'}),'Notas: '+doc.notes,800):[];
   const H=330+rows.reduce((a,r)=>a+(r.small?30:42),0)+notes.length*32+130;
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -5766,6 +5748,7 @@ async function docPDFBlob(docs){
     row('Estado',docStatusLabel(doc)+(doc.payment?' · '+doc.payment:''));
     if((doc.anticipo||0)>0&&(doc.saldo||0)>0){row('Anticipo',fmt(doc.anticipo,'MXN'));row('SALDO POR PAGAR',fmt(doc.saldo,'MXN'),true)}
     if(doc.validUntil)row('Vigencia','Hasta el '+new Date(doc.validUntil).toLocaleDateString('es-MX'));
+    pointsTicketLines(doc).forEach(line=>row(line,'',true));
     ensure(24);pdf.setFont('helvetica','normal');pdf.setFontSize(9.5);pdf.setTextColor(95,74,134);
     if(doc.notes){const lines=pdf.splitTextToSize(pdfText('Notas: '+doc.notes),182);pdf.text(lines,14,y+4);y+=lines.length*5+4}
     pdf.text('Gracias por tu compra · Pedidos por WhatsApp: 786 262 6980',14,y+5);
@@ -6000,7 +5983,7 @@ function updateDocPayment(doc,amount,markPaid){
     else{const monto=Math.min(amount,s.saldo||0);s.anticipo=(s.anticipo||0)+monto;s.saldo=Math.max(0,(s.saldo||0)-monto);
       s.abonos=(s.abonos||[]).concat([{ts:new Date().toISOString(),monto}]);
       if(s.saldo<=0.004){s.saldo=0;s.status='pagado';s.anticipo=s.totalMXN;s.paidAt=new Date().toISOString()}}
-    LS.set('nx_sales',sales);lastSale=s;showDoc(saleDoc(s));
+    awardSalePoints(s);LS.set('nx_sales',sales);savePriv();lastSale=s;showDoc(saleDoc(s));
   }else{
     const d=PRIV.documents.find(x=>x.id===doc.id);if(!d)return;
     if(markPaid){d.status='pagado';d.anticipo=d.totalMXN;d.saldo=0;d.paidAt=new Date().toISOString()}
@@ -6629,7 +6612,7 @@ function applyPago(doc,amount,markPaid,validate){
   };
   if(doc.saleFolio){
     const s=sales.find(x=>x.folio===doc.saleFolio);if(!s)return;
-    apply(s);LS.set('nx_sales',sales);lastSale=s;
+    apply(s);awardSalePoints(s);LS.set('nx_sales',sales);savePriv();lastSale=s;
   }else{
     const d=PRIV.documents.find(x=>x.id===doc.id);if(!d)return;
     apply(d);savePriv();
@@ -8102,10 +8085,8 @@ buildPublicSections();buildModeSwitch();buildAdminPanels();
 const _backStore=$q('#btn-back-store');if(_backStore){_backStore.textContent='← Volver a la tienda y cerrar sesión';_backStore.onclick=nxLogoutToStore}
 (function(){const host=$q('#client-list-pos');if(host&&!$q('#nx-points-anticheat')){
   const n=document.createElement('p');n.id='nx-points-anticheat';n.className='nx-note';
-  n.innerHTML='<b>Anti-trampa:</b> los puntos solo se otorgan aquí en POS/Admin al cobrar. El código del cliente solo consulta saldo, no suma. El canje lo validas tú con cupón personal de un uso y los puntos se descuentan al confirmar el pago. El ticket dice cuántos puntos ganó.';
+  n.innerHTML='<b>Anti-trampa:</b> los puntos solo se otorgan aquí en POS/Admin al cobrar. El código del cliente solo consulta saldo, no suma. El canje lo validas tú con cupón personal de un uso y los puntos se descuentan al confirmar el pago. El ticket dice cuántos puntos ganó y su total ya con el aumento.';
   host.parentNode.insertBefore(n,host);}})();
-if(typeof receiptHTML==='function'){const _rh=receiptHTML;receiptHTML=function(s){let h=_rh(s);
-  if(s&&s.pointsEarned)h+='<p style="font-weight:900">⭐ Ganaste '+s.pointsEarned+' puntos NightX en esta compra.</p>';return h}}
 document.body.classList.add('nx-posmode');
 renderCollectionUI();renderColoringGrid();
 window.NightXV3={autoCollections,productCollections,collectionCounts,marketingSuggestions,rubrosDisponibles,nxPriceCalc,labelCalc,nxLogoutToStore};window.NightXV2=window.NightXV3;
