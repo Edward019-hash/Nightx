@@ -4319,7 +4319,7 @@ function renderClients(){
       +'<button class="btn btn-ghost btn-sm" data-client-points="'+c.id+'" data-delta="10" type="button">+10 pts</button>'
       +'<button class="btn btn-ghost btn-sm" data-client-points="'+c.id+'" data-delta="-10" type="button">−10 pts</button>'
       +'<button class="btn btn-primary btn-sm" data-client-redeem="'+c.id+'" type="button">Canjear puntos</button>'
-      +(c.phone?'<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+waTo(c.phone,'Hola '+c.name+' 🌙 Te escribo de NightX-Store.'+(saldo?' Tu saldo pendiente es '+fmt(saldo,'MXN')+'.':''))+'">WhatsApp</a>':'')
+      +(c.phone?'<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+waTo(c.phone,'Hola '+c.name+' 🌙 Te escribo de NightX-Store.\n\n⭐ Tu código personal de puntos es: '+(c.code||'—')+'\nTienes '+available+' puntos ≈ '+fmt(available*(S().points.valueMXN||1),'MXN')+' en productos digitales.\n\nPara consultar tu saldo, entra a la tienda en la sección Ruleta y puntos y escribe tu código.\nPara canjearlos, mándame mensaje por aquí y te genero tu cupón personal.'+(saldo?'\n\nTu saldo pendiente es '+fmt(saldo,'MXN')+'.':''))+'">WhatsApp</a>':'')
       +'<button class="btn btn-danger btn-sm" data-client-del="'+c.id+'" type="button">Borrar</button></div></div>';
   }).join('')||'<p style="color:var(--muted)">Aún no hay clientes frecuentes. Agrega el primero y dale su código de puntos.</p>';
   const pending=PRIV.pointsPending.filter(x=>x.status==='reservado');
