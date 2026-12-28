@@ -8,8 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="NightX-Store · Tienda digital y servicios">
 <meta property="og:description" content="Libros digitales, software, plantillas, impresiones y servicios personalizados. Pedidos por WhatsApp, precios en MXN y USD.">
-<meta property="og:url" content="https://edward019-hash.github.io/Nightx/">
-<meta property="og:image" content="https://edward019-hash.github.io/Nightx/assets/og-nightx.jpg">
+<meta property="og:image" content="assets/og-nightx.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NightX-Store: libros digitales, software, plantillas, impresiones y servicios. Pedidos por WhatsApp.">
@@ -18,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NightX-Store · Tienda digital y servicios">
 <meta name="twitter:description" content="Libros digitales, software, plantillas, impresiones y servicios personalizados. Pedidos por WhatsApp, precios en MXN y USD.">
-<meta name="twitter:image" content="https://edward019-hash.github.io/Nightx/assets/og-nightx.jpg">
+<meta name="twitter:image" content="assets/og-nightx.jpg">
 <meta name="theme-color" content="#7c3aed" id="meta-theme-color">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -548,7 +547,7 @@ progress{accent-color:var(--rose)}
   <div class="wrap topbar">
     <a class="logo" href="#inicio"><img data-logo src="assets/img/img-af2c3a967b34.webp" alt="Logo de NightX-Store"><span><b>NightX-Store</b><small>Tienda digital y servicios</small></span></a>
     <nav class="main" id="main-nav" aria-label="Secciones">
-      <a href="#catalogo" data-i18n="navCatalog">Catálogo</a><a href="#ofertas" id="nav-offers" data-i18n="navOffers" hidden>Ofertas</a><a href="#servicios" data-i18n="navServices">Servicios</a><a href="invitaciones/">Invitaciones digitales</a><a href="#cotizador" data-i18n="navQuote">Cotizar</a><a href="#como-pedir" data-i18n="navHow">Cómo pedir</a><a href="#faq" data-i18n="navFaq">Preguntas</a>
+      <a href="#catalogo" data-i18n="navCatalog">Catálogo</a><a href="#ofertas" id="nav-offers" data-i18n="navOffers" hidden>Ofertas</a><a href="#servicios" data-i18n="navServices">Servicios</a><a href="#cotizador" data-i18n="navQuote">Cotizar</a><a href="#como-pedir" data-i18n="navHow">Cómo pedir</a><a href="#faq" data-i18n="navFaq">Preguntas</a>
     </nav>
     <div class="top-actions">
       <button class="icon-btn" id="btn-menu" type="button" aria-label="Abrir menú de secciones" aria-expanded="false" aria-controls="main-nav">
@@ -5280,14 +5279,13 @@ renderServices=function(){
     const def=serviceForCard(svc);
     const q=calcServiceQuote(def.id,{qty:def.defQty});
     const img=svc.img||(p?coverOf(p):'assets/img/img-3454cf7611f6.webp');
-    const isInv=svc.id==='svc-invitaciones';
-    const href=isInv?'invitaciones/':svc.link?svc.link:waLink(svc.msg||('Hola NightX-Store 🌙 Quiero cotizar: '+svc.title));
-    return '<div class="svc"><img class="svc-cover" src="'+esc(img)+'" alt="Imagen de '+esc(isInv?'Invitaciones digitales':svc.title)+'" loading="lazy">'
-      +'<h3>'+esc(isInv?'Invitaciones digitales':svc.title)+'</h3><p>'+esc(svc.desc||def.desc)+'</p>'
+    const href=svc.link?svc.link:waLink(svc.msg||('Hola NightX-Store 🌙 Quiero cotizar: '+svc.title));
+    return '<div class="svc"><img class="svc-cover" src="'+esc(img)+'" alt="Imagen de '+esc(svc.title)+'" loading="lazy">'
+      +'<h3>'+esc(svc.title)+'</h3><p>'+esc(svc.desc||def.desc)+'</p>'
       +'<div class="price"><span class="desde">estimado</span> '+fmt(q.min,'MXN')+' – '+fmt(q.premium,'MXN')+' <small>recomendado '+fmt(q.rec,'MXN')+' ≈ '+fmt(q.usd(q.rec),'USD')+'</small></div>'
       +'<p style="font-size:.86rem;margin:0 0 12px">Para '+q.qty+' '+esc(def.unit)+', tamaño/complejidad/urgencia normal. Ajusta las variables en el cotizador.</p>'
       +'<div class="mini-row"><button class="btn btn-primary btn-sm" type="button" data-uq-service="'+def.id+'">Cotizar aquí</button>'
-      +'<a class="btn '+(isInv||svc.link?'btn-ghost':'btn-wa')+' btn-sm" '+(isInv?'':'target="_blank" rel="noopener" ')+'href="'+esc(href)+'">'+esc(isInv?'Ver diseños y precios':svc.button||(svc.link?'Abrir página':'WhatsApp'))+'</a></div></div>';
+      +'<a class="btn '+(svc.link?'btn-ghost':'btn-wa')+' btn-sm" target="_blank" rel="noopener" href="'+esc(href)+'">'+esc(svc.button||(svc.link?'Abrir página':'WhatsApp'))+'</a></div></div>';
   }).join('')||'<div class="empty">Servicios en actualización. Pregunta por WhatsApp.</div>';
 };
 function renderPosServices(){
@@ -6861,5 +6859,990 @@ fetchRemoteCatalog(false);
 })();
 </script>
 
+<!-- ═══ NightX v3: Admin/POS · Marketing QR/portadas · Precios · Colorear · Etiquetas (2026-12-28) ═══ -->
+<style>
+.nx-coll-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.nx-coll-bar select{flex:1;min-width:220px;padding:13px 16px;border-radius:999px;border:2px solid var(--rose,#e11d48);background:linear-gradient(135deg,rgba(225,29,72,.16),rgba(124,58,237,.16));color:var(--ink);font-weight:900;font-size:1rem}
+.nx-coll-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.nx-coll-chips button{border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:800;cursor:pointer}
+.nx-coll-chips button.on{background:var(--rose,#e11d48);color:#fff;border-color:transparent}
+.nx-coll-chips small{opacity:.75;margin-left:5px}
+.nx-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.nx-canvas{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#160409}
+.nx-sugg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.nx-sugg button{text-align:left;border:1px solid var(--line);background:var(--panel2,var(--panel));color:var(--ink);border-radius:16px;padding:14px;cursor:pointer;font-weight:700;line-height:1.45}
+.nx-sugg button b{display:block;font-size:1.02rem;margin-bottom:4px}
+.nx-sugg button.on{outline:3px solid var(--rose,#e11d48)}
+.nx-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0}
+.nx-checks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer}
+.nx-mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.nx-mode button{border:0;background:transparent;color:var(--muted);padding:10px 18px;font-weight:900;cursor:pointer}
+.nx-mode button.on{background:var(--rose,#e11d48);color:#fff}
+body.nx-posmode .tabs button[data-nxgroup="admin"]{display:none!important}
+body.nx-adminmode .tabs button[data-nxgroup="pos"]{display:none!important}
+body.nx-adminmode .tabs button[data-nxgroup="admin"]{display:inline-flex!important}
+.nx-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.nx-thumbs button{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#fff;cursor:pointer;width:84px;height:108px}
+.nx-thumbs button.on{outline:3px solid var(--rose,#e11d48)}
+.nx-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.nx-note{color:var(--muted);line-height:1.6;font-weight:600}
+.nx-range{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:8px 0;font-weight:800}
+#nx-label-canvas{touch-action:none;cursor:crosshair}
+body.nx-posmode .tabs button[data-nxgroup="both"],body.nx-adminmode .tabs button[data-nxgroup="both"]{display:inline-flex!important}
+.nx-back{display:inline-flex;margin:0 0 14px}
+.nx-coverpick{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.nx-coverpick figure{margin:0;width:92px;text-align:center}
+.nx-coverpick img{width:92px;height:120px;object-fit:cover;border-radius:12px;border:2px solid var(--line)}
+.nx-coverpick figcaption{font-size:.72rem;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-coverpick .mini-row{justify-content:center;gap:4px;margin-top:4px}
+.nx-coverpick button{padding:4px 8px;min-height:32px}
+.nx-chat{display:grid;gap:12px}.nx-bubble{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel2,var(--panel));line-height:1.6}
+.nx-price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.nx-price-grid div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.nx-price-grid b{display:block;font-size:1.35rem}.nx-price-grid .rec{outline:3px solid var(--rose)}
+details.nx-navgroup{position:relative}details.nx-navgroup summary{cursor:pointer;color:var(--muted);font-weight:800;padding:10px 12px;border-radius:10px;list-style:none;white-space:nowrap}
+details.nx-navgroup summary::-webkit-details-marker{display:none}
+details.nx-navgroup .nx-navmenu{position:absolute;top:110%;left:0;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow);z-index:80;display:grid}
+details.nx-navgroup .nx-navmenu a{padding:10px 12px}
+.grid .card{display:flex;flex-direction:column}.grid .card .btn{min-height:48px}
+@media(max-width:760px){.btn{min-height:50px}details.nx-navgroup .nx-navmenu{position:static;box-shadow:none}}
+</style>
+<script>
+(function(){
+'use strict';
+const $q=s=>document.querySelector(s), $$q=s=>[...document.querySelectorAll(s)];
+const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm2=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function ensureSettings(){CAT.settings=CAT.settings||{};CAT.settings.collectionOverrides=CAT.settings.collectionOverrides||{};CAT.settings.labelTemplates=CAT.settings.labelTemplates||[];CAT.settings.customCollections=CAT.settings.customCollections||[];return CAT.settings}
+
+/* ───────── 2) Colecciones automáticas ───────── */
+const NX_COLLECTIONS=[
+ {name:'Harry Potter',icon:'🪄',re:/harry potter|hogwarts|hermione|dumbledore/},
+ {name:'Terror',icon:'👻',re:/terror|horror|fantasma|vampir|zombie|stephen king|sleepy hollow|pesadilla|miedo|embrujad|exorcis|dracula|frankenstein|carrie|para no dormir|cuentos de fantasmas/},
+ {name:'FNAF',icon:'🐻',re:/fnaf|five nights|freddy/},
+ {name:'Pokémon',icon:'⚡',re:/pokemon|pikachu/},
+ {name:'Disney',icon:'🏰',re:/disney|mickey|minnie|aristogatos|princesas disney/},
+ {name:'Anime y manga',icon:'🌸',re:/anime|manga|naruto|dragon ball|one piece|demon slayer|jujutsu|goku/},
+ {name:'Libros para colorear',icon:'🎨',re:/colorear|antiestres|anti-estres|mandala/},
+ {name:'Etiquetas escolares',icon:'🏷️',re:/etiqueta|sticker adhesivo/},
+ {name:'Escolar',icon:'🎒',re:/escolar|escuela|cuaderno|investigacion|tarea/},
+ {name:'Videojuegos',icon:'🎮',re:/videojuego|juego pc|gaming|minecraft|fortnite|roblox/},
+];
+function allCollections(){const custom=(ensureSettings().customCollections||[]).map(c=>({name:c.name,icon:c.icon||'✨',keywords:c.keywords||c.name,custom:true}));return [...NX_COLLECTIONS,...custom]}
+function autoCollections(p){const t=norm2(p.n+' '+p.c);return allCollections().filter(c=>c.re?c.re.test(t):String(c.keywords).split(',').map(x=>norm2(x.trim())).filter(Boolean).some(k=>t.includes(k))).map(c=>c.name)}
+function productCollections(p){
+  const auto=autoCollections(p), ov=(ensureSettings().collectionOverrides[p.id]||{});
+  const set=new Set(auto);(ov.add||[]).forEach(x=>set.add(x));(ov.remove||[]).forEach(x=>set.delete(x));
+  return [...set];
+}
+function collectionCounts(){const m={};activeProducts().forEach(p=>productCollections(p).forEach(c=>m[c]=(m[c]||0)+1));return m}
+filter.collection='';
+const _filteredProducts=filteredProducts;
+filteredProducts=function(){let list=_filteredProducts();if(filter.collection)list=list.filter(p=>productCollections(p).includes(filter.collection));return list};
+
+function buildCollectionUI(){
+  if($q('#nx-collection'))return;
+  const chips=$q('#cat-chips');if(!chips)return;
+  const bar=document.createElement('div');bar.className='nx-coll-bar';
+  bar.innerHTML='<label for="nx-collection" style="font-weight:900">✨ Colecciones</label><select id="nx-collection" aria-label="Filtrar por colección"><option value="">Todas las colecciones</option></select><button type="button" class="btn btn-ghost btn-sm" id="nx-collection-clear">Ver todo</button>';
+  chips.parentNode.insertBefore(bar,chips);
+  const ch=document.createElement('div');ch.className='nx-coll-chips';ch.id='nx-coll-chips';chips.parentNode.insertBefore(ch,chips);
+  bar.querySelector('#nx-collection').addEventListener('change',e=>{filter.collection=e.target.value;shown=24;renderStore();$q('#catalogo').scrollIntoView({behavior:'smooth'})});
+  bar.querySelector('#nx-collection-clear').addEventListener('click',()=>{filter.collection='';filter.cat='';shown=24;renderStore()});
+  ch.addEventListener('click',e=>{const b=e.target.closest('[data-nxcoll]');if(!b)return;filter.collection=filter.collection===b.dataset.nxcoll?'':b.dataset.nxcoll;shown=24;renderStore()});
+}
+function renderCollectionUI(){
+  buildCollectionUI();const sel=$q('#nx-collection');if(!sel)return;
+  const counts=collectionCounts();
+  const names=allCollections().map(c=>c.name).filter(n=>counts[n]);
+  sel.innerHTML='<option value="">Todas las colecciones</option>'+names.map(n=>{const c=allCollections().find(x=>x.name===n);return '<option value="'+esc2(n)+'"'+(filter.collection===n?' selected':'')+'>'+c.icon+' '+esc2(n)+' ('+counts[n]+')</option>'}).join('');
+  $q('#nx-coll-chips').innerHTML=names.slice(0,10).map(n=>{const c=allCollections().find(x=>x.name===n);return '<button type="button" data-nxcoll="'+esc2(n)+'" class="'+(filter.collection===n?'on':'')+'">'+c.icon+' '+esc2(n)+'<small>'+counts[n]+'</small></button>'}).join('');
+  const meta=$q('#results-meta');if(meta&&filter.collection)meta.textContent+=' · colección '+filter.collection;
+}
+
+/* ───────── Secciones públicas: Colorear + Etiquetas ───────── */
+function buildGroupedNav(nav){
+  if(!nav||nav.dataset.nxGrouped)return;nav.dataset.nxGrouped='1';
+  const links=[...nav.querySelectorAll('a')];
+  const pick=href=>links.find(a=>a.getAttribute('href')===href);
+  const group=(label,hrefs)=>{const d=document.createElement('details');d.className='nx-navgroup';
+    d.innerHTML='<summary>'+label+' ▾</summary><div class="nx-navmenu"></div>';
+    hrefs.forEach(h=>{const a=pick(h);if(a)d.querySelector('.nx-navmenu').appendChild(a)});return d};
+  nav.innerHTML='';
+  nav.append(group('🛍️ Tienda',['#catalogo','#ofertas','#servicios','#cotizador']),
+             group('✨ Crear',['invitaciones/','#colorear','#etiquetas']),
+             group('ℹ️ Ayuda',['#como-pedir','#faq']));
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))nav.querySelectorAll('details').forEach(d=>d.removeAttribute('open'))});
+}
+function buildPublicSections(){
+  if($q('#colorear'))return;
+  const nav=$q('#main-nav');
+  if(nav){nav.insertAdjacentHTML('beforeend','<a href="invitaciones/">💌 Invitaciones</a><a href="#colorear">🎨 Colorear</a><a href="#etiquetas">🏷️ Etiquetas</a>');buildGroupedNav(nav)}
+  const anchor=$q('#servicios');if(!anchor)return;
+  anchor.insertAdjacentHTML('afterend',`
+  <section class="block" id="colorear">
+    <a class="btn btn-ghost btn-sm nx-back" href="#inicio">← Volver a la tienda digital</a>
+    <div class="sec-head"><div><h2>🎨 Libros para colorear</h2><p>Libros listos para imprimir y colorear. El PDF completo se entrega por WhatsApp tras confirmar tu pago; en la página solo ves la portada y la vista previa.</p></div></div>
+    <div class="grid" id="nx-coloring-grid"></div>
+    <div class="mini-row" style="margin:14px 0"><a class="btn btn-wa" target="_blank" rel="noopener" id="nx-coloring-ask">Preguntar por un libro para colorear</a></div>
+    <div class="feature-card" id="nx-creator">
+      <h3>✏️ Crea tu libro para colorear</h3>
+      <p class="nx-note">Sube tus páginas o imágenes, a color o en blanco y negro. Aquí se convierten a contorno blanco y negro para colorear. La vista previa lleva <b>marca de agua</b>; si te gusta, pide el original por WhatsApp y Eduardo te lo entrega limpio, con portada.</p>
+      <div class="form-grid">
+        <div class="field"><label for="nx-col-files">Tus imágenes (puedes elegir varias)</label><input id="nx-col-files" type="file" accept="image/*" multiple></div>
+        <div class="field"><label for="nx-col-title">Título de tu libro</label><input id="nx-col-title" placeholder="Ej. Mi libro para colorear"></div>
+      </div>
+      <div class="nx-range"><label for="nx-col-threshold">Trazo: qué tan marcado</label><span id="nx-col-threshold-v">55</span></div>
+      <input id="nx-col-threshold" type="range" min="10" max="140" value="55" style="width:100%">
+      <div class="nx-range"><label for="nx-col-detail">Detalle del contorno</label><span id="nx-col-detail-v">3</span></div>
+      <input id="nx-col-detail" type="range" min="1" max="8" value="3" style="width:100%">
+      <label class="check"><input type="checkbox" id="nx-col-invert"> Invertir (para imágenes con fondo oscuro)</label>
+      <div class="nx-thumbs" id="nx-col-thumbs"></div>
+      <canvas id="nx-col-canvas" class="nx-canvas" width="850" height="1100" aria-label="Vista previa con marca de agua de tu página para colorear"></canvas>
+      <p class="msg" id="nx-col-status" aria-live="polite">Sube una imagen para ver tu página para colorear.</p>
+      <div class="mini-row">
+        <button class="btn btn-ghost" id="nx-col-download-preview" type="button">Descargar vista previa (con marca de agua)</button>
+        <a class="btn btn-wa" id="nx-col-wa" target="_blank" rel="noopener">Pedir el original por WhatsApp</a><p class="nx-note" id="nx-col-code"></p>
+      </div>
+      <div id="nx-col-admin" hidden>
+        <hr style="border-color:var(--line);margin:18px 0">
+        <h3>Modo Admin (solo Eduardo)</h3>
+        <p class="nx-note">Descarga el original sin marca de agua y guárdalo en tu lap o memoria; entrégalo por WhatsApp. <b>No subas el PDF completo al repositorio público.</b></p>
+        <div class="mini-row">
+          <div class="field"><label for="nx-col-cover-file">Portada propia (opcional; si no, va la predeterminada morada)</label><input id="nx-col-cover-file" type="file" accept="image/*"></div>
+          <button class="btn btn-primary" id="nx-col-download-pdf" type="button">Descargar PDF original limpio (con portada)</button>
+          <button class="btn btn-ghost" id="nx-col-logout" type="button">← Volver a la tienda y cerrar sesión</button>
+          <button class="btn btn-ghost" id="nx-col-add-product" type="button">Agregar como libro a la venta (precio a cotizar)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="etiquetas">
+    <a class="btn btn-ghost btn-sm nx-back" href="#inicio">← Volver a la tienda digital</a>
+    <div class="sec-head"><div><h2>🏷️ Etiquetas escolares personalizadas</h2><p>Elige un diseño, pon nombre, grado/grupo y materia, y pide tu planilla lista para imprimir en sticker. Precio a cotizar por WhatsApp según cantidad y tamaño.</p></div></div>
+    <div class="feature-card">
+      <div class="form-grid">
+        <div class="field"><label for="nx-label-template">Diseño / plantilla</label><select id="nx-label-template"></select></div>
+        <div class="field" id="nx-label-upload-field" hidden><label for="nx-label-upload">Admin: sube UNA etiqueta completa (si tienes hoja llena, recórtala abajo)</label><input id="nx-label-upload" type="file" accept="image/*"></div>
+        <div class="field"><label for="nx-label-name">Nombre</label><input id="nx-label-name" placeholder="Nombre del alumno"></div>
+        <div class="field"><label for="nx-label-grade">Grado y grupo</label><input id="nx-label-grade" placeholder="Ej. 3° B"></div>
+        <div class="field"><label for="nx-label-subject">Materia</label><input id="nx-label-subject" placeholder="Ej. Matemáticas"></div>
+        <div class="field"><label for="nx-label-qty">Cantidad de etiquetas</label><input id="nx-label-qty" type="number" min="1" step="1" value="25"></div>
+        <div class="field"><label for="nx-label-persheet">Etiquetas por hoja</label><select id="nx-label-persheet"><option>8</option><option selected>10</option><option>12</option><option>16</option><option>20</option><option>25</option><option>30</option></select></div>
+        <div class="field" id="nx-label-color-field" hidden><label for="nx-label-color">Admin: color del texto</label><input id="nx-label-color" type="color" value="#111111"></div>
+      </div>
+      <div id="nx-label-editor" hidden><p class="nx-note"><b>Admin — crear plantilla:</b> sube <b>una sola etiqueta completa</b>. Si tu imagen es una hoja llena de etiquetas, usa el recorte para quedarte con una. <b>¿El diseño trae datos de ejemplo?</b> Arrastra sobre la imagen para marcar la zona y se difumina/tapa; encima pones tus datos nuevos. Puedes marcar varias zonas.</p>
+      <div class="mini-row">
+        <button class="btn btn-ghost btn-sm" id="nx-label-zone-mode" type="button">✏️ Marcar zona a difuminar: ACTIVADO</button>
+        <button class="btn btn-ghost btn-sm" id="nx-label-zones-clear" type="button">Borrar zonas</button>
+        <label class="check" style="padding:0"><input type="checkbox" id="nx-label-solid"> Tapar sólido (blanco) en vez de difuminar</label>
+      </div>
+      <div class="nx-range"><label for="nx-label-textsize">Tamaño del texto</label><span id="nx-label-textsize-v">42</span></div>
+      <input id="nx-label-textsize" type="range" min="18" max="90" value="42" style="width:100%">
+      <div class="nx-range"><label for="nx-label-texty">Posición vertical del texto</label><span id="nx-label-texty-v">62%</span></div>
+      <input id="nx-label-texty" type="range" min="10" max="92" value="62" style="width:100%">
+      <div class="form-grid">
+        <div class="field"><label for="nx-label-price-sheet">Admin: precio por hoja MXN (0 = a cotizar)</label><input id="nx-label-price-sheet" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label>Admin: recorte si subiste hoja llena (x, y, ancho, alto en %)</label><div class="mini-row"><input id="nx-crop-x" type="number" value="0" style="width:70px"><input id="nx-crop-y" type="number" value="0" style="width:70px"><input id="nx-crop-w" type="number" value="50" style="width:70px"><input id="nx-crop-h" type="number" value="25" style="width:70px"><button class="btn btn-ghost btn-sm" id="nx-label-crop" type="button">Recortar una etiqueta</button></div></div>
+      </div></div>
+      <canvas id="nx-label-canvas" class="nx-canvas" width="1000" height="650" aria-label="Vista previa de tu etiqueta escolar"></canvas>
+      <p class="msg" id="nx-label-status" aria-live="polite"></p>
+      <h4>Así quedaría tu hoja (vista previa con marca de agua)</h4>
+      <canvas id="nx-label-sheet" class="nx-canvas" width="1240" height="1754" aria-label="Vista previa de la hoja de etiquetas con márgenes y guías de corte"></canvas>
+      <p class="nx-note">La hoja se acomoda dentro del <b>área de impresión</b> con márgenes de seguridad y líneas de corte. Al imprimir puede ajustarse unos milímetros según tu impresora; por eso el diseño no va pegado a la orilla.</p>
+      <p class="msg" id="nx-label-total" aria-live="polite"></p>
+      <div class="mini-row">
+        <button class="btn btn-primary" id="nx-label-download-sheet" type="button" hidden>Admin: hoja limpia PNG para imprimir</button>
+        <button class="btn btn-ghost" id="nx-label-download-pdf" type="button" hidden>Admin: hoja limpia PDF</button>
+        <a class="btn btn-wa" id="nx-label-wa" target="_blank" rel="noopener">Pedir etiquetas por WhatsApp</a>
+      </div>
+      <div id="nx-label-admin" hidden>
+        <hr style="border-color:var(--line);margin:18px 0">
+        <h3>Modo Admin (solo Eduardo)</h3>
+        <p class="nx-note">Guarda este diseño como plantilla de la tienda. Se publica como imagen ligera dentro de <code>catalogo.json</code> al usar «Guardar cambios y publicar actualización»; sube pocas y ligeras para no pesar el catálogo.</p>
+        <div class="mini-row"><button class="btn btn-primary" id="nx-label-save-template" type="button">Guardar como plantilla (con campos, precio y por hoja)</button>
+        <button class="btn btn-ghost" id="nx-label-logout" type="button">← Volver a la tienda y cerrar sesión</button></div>
+      </div>
+    </div>
+  </section>`);
+  $q('#nx-coloring-ask').href=waLink('Hola NightX-Store 🌙 Quiero preguntar por un libro para colorear. Busco:');
+  initColoring();initLabels();
+}
+function renderColoringGrid(){
+  const grid=$q('#nx-coloring-grid');if(!grid)return;
+  const list=activeProducts().filter(p=>productCollections(p).includes('Libros para colorear'));
+  grid.innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty">Pronto habrá más libros para colorear aquí. Pregunta por WhatsApp o crea el tuyo abajo. 🎨</div>';
+}
+
+/* ───────── Creador para colorear ───────── */
+let nxPages=[],nxPageSel=0,nxAdminCreator=false,nxCoverImg=null;const nxOrderCode='COL-'+Math.random().toString(36).slice(2,7).toUpperCase();
+function loadImageFile(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function processColoring(img){
+  const W=850,H=1100,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const scale=Math.min((W-70)/img.width,(H-70)/img.height),w=img.width*scale,h=img.height*scale,ox=(W-w)/2,oy=(H-h)/2;
+  x.drawImage(img,ox,oy,w,h);
+  const detail=+$q('#nx-col-detail').value,thr=+$q('#nx-col-threshold').value,invert=$q('#nx-col-invert').checked;
+  const small=document.createElement('canvas');small.width=Math.max(8,Math.round(W/detail));small.height=Math.max(8,Math.round(H/detail));
+  const sx=small.getContext('2d');sx.drawImage(c,0,0,small.width,small.height);
+  const blur=document.createElement('canvas');blur.width=W;blur.height=H;const bx=blur.getContext('2d');
+  bx.imageSmoothingEnabled=true;bx.drawImage(small,0,0,W,H);
+  const a=x.getImageData(0,0,W,H),b=bx.getImageData(0,0,W,H);
+  for(let i=0;i<a.data.length;i+=4){
+    const g=.299*a.data[i]+.587*a.data[i+1]+.114*a.data[i+2];
+    const bg=.299*b.data[i]+.587*b.data[i+1]+.114*b.data[i+2];
+    let edge=Math.max(0,(bg-g))*2.2; if(invert)edge=Math.max(0,(g-bg))*2.2;
+    const v=edge>thr?0:255; a.data[i]=a.data[i+1]=a.data[i+2]=v;a.data[i+3]=255;
+  }
+  x.putImageData(a,0,0);return c;
+}
+function drawColoringPreview(){
+  const cv=$q('#nx-col-canvas');if(!cv)return;const x=cv.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+  if(!nxPages.length){x.fillStyle='#888';x.font='700 34px sans-serif';x.textAlign='center';x.fillText('Tu página para colorear aparecerá aquí',cv.width/2,cv.height/2);return}
+  const page=processColoring(nxPages[nxPageSel].img);nxPages[nxPageSel].canvas=page;
+  x.drawImage(page,0,0);
+  x.save();x.translate(cv.width/2,cv.height/2);x.rotate(-.5);x.font='900 54px sans-serif';x.textAlign='center';
+  x.fillStyle='rgba(225,29,72,.28)';
+  for(let yy=-520;yy<=520;yy+=170)x.fillText('NightX-Store · VISTA PREVIA',0,yy);
+  x.restore();
+  $q('#nx-col-status').textContent='Página '+(nxPageSel+1)+' de '+nxPages.length+' · vista previa con marca de agua. El original limpio se entrega por WhatsApp.';
+  const title=$q('#nx-col-title').value.trim()||'Mi libro para colorear';
+  $q('#nx-col-wa').href=waLink('Hola NightX-Store 🌙 Creé mi libro para colorear «'+title+'» con '+nxPages.length+' página(s). Código de pedido: '+nxOrderCode+'. Quiero el original sin marca de agua, con portada. Te mando mis imágenes originales por aquí.');const cc=$q('#nx-col-code');if(cc)cc.textContent='Tu código de pedido: '+nxOrderCode+' (guárdalo; Eduardo valida el pago antes de entregar el original).';
+  renderColoringThumbs();
+}
+function renderColoringThumbs(){
+  const host=$q('#nx-col-thumbs');if(!host)return;
+  host.innerHTML=nxPages.map((p,i)=>'<button type="button" data-nxpage="'+i+'" class="'+(i===nxPageSel?'on':'')+'" aria-label="Página '+(i+1)+'"><img src="'+p.img.src+'" alt=""></button>').join('');
+}
+function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type||'image/png',q))}
+/* PDF mínimo con imágenes JPEG, una por página tamaño carta */
+function makePdf(canvases){
+  const enc=new TextEncoder();let out=[],offsets=[],pos=0;
+  const push=b=>{if(typeof b==='string')b=enc.encode(b);out.push(b);pos+=b.length};
+  const obj=(n,body)=>{offsets[n]=pos;push(n+' 0 obj\n');if(typeof body==='function')body();else push(body);push('\nendobj\n')};
+  push('%PDF-1.4\n');
+  const pageIds=canvases.map((_,i)=>4+i*2),imgIds=canvases.map((_,i)=>5+i*2),contentIds=canvases.map((_,i)=>4+canvases.length*2+i);
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+canvases.length+' >>');
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  canvases.forEach((c,i)=>{
+    obj(pageIds[i],'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im'+i+' '+imgIds[i]+' 0 R >> >> /Contents '+(100+i)+' 0 R >>');
+    const jpeg=c.toDataURL('image/jpeg',.9),bin=atob(jpeg.split(',')[1]),bytes=new Uint8Array(bin.length);
+    for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+    obj(imgIds[i],()=>{push('<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');push(bytes);push('\nendstream')});
+  });
+  canvases.forEach((c,i)=>{
+    const content='q 612 0 0 792 0 0 cm /Im'+i+' Do Q';
+    obj(contentIds[i],'<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream');
+  });
+  const xref=pos,total=4+canvases.length*3;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n');
+  for(let n=1;n<total;n++)push(String(offsets[n]||0).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(out,{type:'application/pdf'});
+}
+function coverCanvas(title){
+  const c=document.createElement('canvas');c.width=850;c.height=1100;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,850,1100);g.addColorStop(0,'#1b0636');g.addColorStop(1,'#4c1d95');x.fillStyle=g;x.fillRect(0,0,850,1100);
+  x.strokeStyle='#a855f7';x.lineWidth=10;x.strokeRect(36,36,778,1028);
+  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px sans-serif';
+  const words=String(title||'Mi libro para colorear').split(' ');let line='',yy=430;
+  words.forEach(w=>{if((line+' '+w).length>18){x.fillText(line.trim(),425,yy);yy+=78;line=''}line+=' '+w});
+  x.fillText(line.trim(),425,yy);
+  x.font='800 40px sans-serif';x.fillStyle='#ffb3c6';x.fillText('🎨 Libro para colorear',425,yy+110);
+  x.font='900 44px sans-serif';x.fillStyle='#fff';x.fillText('NightX-Store',425,980);
+  return c;
+}
+function customCoverCanvas(title){const c=document.createElement('canvas');c.width=850;c.height=1100;const x=c.getContext('2d');drawCover(x,nxCoverImg,0,0,850,1100);x.fillStyle='rgba(20,5,35,.55)';x.fillRect(0,880,850,220);x.textAlign='center';x.fillStyle='#fff';x.font='900 52px sans-serif';x.fillText(String(title||'Mi libro para colorear').slice(0,34),425,985);x.font='800 34px sans-serif';x.fillText('NightX-Store',425,1040);return c}
+function initColoring(){
+  const files=$q('#nx-col-files');if(!files||files._nx)return;files._nx=true;
+  files.addEventListener('change',async e=>{
+    for(const f of e.target.files){try{nxPages.push({img:await loadImageFile(f),name:f.name})}catch(err){}}
+    nxPageSel=Math.max(0,nxPages.length-1);drawColoringPreview();
+  });
+  ['nx-col-threshold','nx-col-detail'].forEach(id=>$q('#'+id).addEventListener('input',e=>{$q('#'+id+'-v').textContent=e.target.value;drawColoringPreview()}));
+  $q('#nx-col-invert').addEventListener('change',drawColoringPreview);
+  $q('#nx-col-title').addEventListener('input',drawColoringPreview);
+  $q('#nx-col-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-nxpage]');if(b){nxPageSel=+b.dataset.nxpage;drawColoringPreview()}});
+  $q('#nx-col-download-preview').addEventListener('click',async()=>{
+    if(!nxPages.length)return toast('Primero sube una imagen.');
+    downloadBlob(await canvasBlob($q('#nx-col-canvas')),'nightx-colorear-vista-previa.png');
+  });
+  $q('#nx-col-download-pdf').addEventListener('click',()=>{
+    if(!nxPages.length)return toast('Primero sube una imagen.');
+    const title=$q('#nx-col-title').value.trim()||'Mi libro para colorear';
+    const pages=[nxCoverImg?customCoverCanvas(title):coverCanvas(title),...nxPages.map(p=>processColoring(p.img))];
+    downloadBlob(makePdf(pages),'nightx-libro-para-colorear.pdf');
+    toast('PDF original listo. Guárdalo en tu lap/memoria y entrégalo por WhatsApp.');
+  });
+  $q('#nx-col-add-product').addEventListener('click',()=>{
+    if(!nxPages.length)return toast('Primero sube una imagen.');
+    const title=$q('#nx-col-title').value.trim()||'Libro para colorear personalizado';
+    const thumb=document.createElement('canvas');thumb.width=420;thumb.height=544;
+    thumb.getContext('2d').drawImage(processColoring(nxPages[0].img),0,0,420,544);
+    const id=Math.max(0,...CAT.products.map(p=>p.id||0))+1;
+    if(!CAT.categories.includes('Libros para colorear'))CAT.categories.push('Libros para colorear');
+    CAT.products.push({id,n:title+' · Libro para colorear PDF',p:null,q:1,c:'Libros para colorear',cur:'MXN',t:'d',img:thumb.toDataURL('image/jpeg',.72),d:'Libro para colorear listo para imprimir. El PDF completo se entrega por WhatsApp tras confirmar el pago.'});
+    markDirty();renderStore();toast('Libro agregado a la venta a cotizar. Publica con la barra de actualizar.');
+  });
+  const cf=$q('#nx-col-cover-file');if(cf)cf.addEventListener('change',async e=>{if(e.target.files[0]){nxCoverImg=await loadImageFile(e.target.files[0]);toast('Portada propia lista para el PDF original.')}});
+  const lo=$q('#nx-col-logout');if(lo)lo.addEventListener('click',nxLogoutToStore);
+  drawColoringPreview();
+}
+
+/* ───────── Etiquetas escolares ───────── */
+let nxLabelImg=null,nxLabelZones=[],nxLabelDrag=null,nxLabelZoneMode=true,nxLabelTpl=null;
+function labelTemplates(){
+  const saved=ensureSettings().labelTemplates||[];
+  const fromCatalog=activeProducts().filter(p=>/etiqueta/i.test(p.n)).map(p=>({id:'cat-'+p.id,name:p.n,img:coverOf(p),zones:[]}));
+  return [...saved,...fromCatalog];
+}
+function renderLabelTemplateOptions(){
+  const sel=$q('#nx-label-template');if(!sel)return;const cur=sel.value;
+  const list=labelTemplates();
+  sel.innerHTML=list.length?list.map((t,i)=>'<option value="'+i+'">'+esc2(t.name)+'</option>').join(''):'<option value="">Sin diseños todavía: sube el tuyo</option>';
+  if(cur)sel.value=cur;
+}
+async function loadLabelTemplate(){
+  const list=labelTemplates(),sel=$q('#nx-label-template');
+  const t=list[+sel.value];if(!t){nxLabelImg=null;drawLabel();return}
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{nxLabelImg=img;nxLabelTpl=t;nxLabelZones=JSON.parse(JSON.stringify(t.zones||[]));
+    if(t.textSize)$q('#nx-label-textsize').value=t.textSize; if(t.textY)$q('#nx-label-texty').value=t.textY;
+    if(t.color)$q('#nx-label-color').value=t.color; if(t.perSheet)$q('#nx-label-persheet').value=String(t.perSheet);
+    if(t.priceSheet!=null)$q('#nx-label-price-sheet').value=t.priceSheet; if($q('#nx-label-solid'))$q('#nx-label-solid').checked=!!t.solid;
+    drawLabel()};
+  img.onerror=()=>{nxLabelImg=null;drawLabel()};
+  img.src=t.img;
+}
+function drawLabelTo(x,W,H){
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if(nxLabelImg){
+    const s=Math.max(W/nxLabelImg.width,H/nxLabelImg.height),w=nxLabelImg.width*s,h=nxLabelImg.height*s;
+    x.drawImage(nxLabelImg,(W-w)/2,(H-h)/2,w,h);
+  }else{
+    const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2b0210');g.addColorStop(1,'#7f1d3a');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#ff2e63';x.lineWidth=8;x.strokeRect(24,24,W-48,H-48);
+  }
+  nxLabelZones.forEach(z=>{
+    const zx=z.x*W,zy=z.y*H,zw=z.w*W,zh=z.h*H;
+    if($q('#nx-label-solid')&&$q('#nx-label-solid').checked){x.fillStyle='#fff';x.fillRect(zx,zy,zw,zh)}
+    else{
+      const tmp=document.createElement('canvas');tmp.width=Math.max(2,Math.round(zw/18));tmp.height=Math.max(2,Math.round(zh/18));
+      const tx=tmp.getContext('2d');
+      try{tx.drawImage(x.canvas,zx,zy,zw,zh,0,0,tmp.width,tmp.height);
+        x.save();x.imageSmoothingEnabled=false;x.drawImage(tmp,zx,zy,zw,zh);x.restore();
+      }catch(e){x.fillStyle='rgba(255,255,255,.92)';x.fillRect(zx,zy,zw,zh)}
+    }
+  });
+  const name=$q('#nx-label-name').value.trim(),grade=$q('#nx-label-grade').value.trim(),subj=$q('#nx-label-subject').value.trim();
+  const size=+$q('#nx-label-textsize').value*(W/1000),y0=+$q('#nx-label-texty').value/100*H;
+  x.textAlign='center';x.fillStyle=$q('#nx-label-color').value;
+  x.font='900 '+size+'px sans-serif';if(name)x.fillText(name,W/2,y0);
+  x.font='800 '+Math.round(size*.72)+'px sans-serif';
+  if(grade)x.fillText(grade,W/2,y0+size*1.05);
+  if(subj)x.fillText(subj,W/2,y0+size*1.85);
+  if(nxLabelDrag){x.strokeStyle='#e11d48';x.lineWidth=4;x.setLineDash([12,8]);
+    x.strokeRect(nxLabelDrag.x*W,nxLabelDrag.y*H,nxLabelDrag.w*W,nxLabelDrag.h*H);x.setLineDash([])}
+}
+function labelCalc(){
+  const qty=Math.max(1,parseInt($q('#nx-label-qty')?.value)||1);
+  const per=Math.max(1,parseInt($q('#nx-label-persheet')?.value)||10);
+  const sheets=Math.ceil(qty/per);
+  const price=parseFloat($q('#nx-label-price-sheet')?.value)||0;
+  const cols=per<=8?2:per<=12?2:per<=20?4:5, rows=Math.ceil(per/cols);
+  return {qty,per,sheets,price,total:price*sheets,cols,rows};
+}
+function labelInk(){
+  if(!nxLabelImg)return 'por definir';
+  try{const c=document.createElement('canvas');c.width=60;c.height=40;const x=c.getContext('2d');
+    x.drawImage(nxLabelImg,0,0,60,40);const d=x.getImageData(0,0,60,40).data;let sat=0,n=0;
+    for(let i=0;i<d.length;i+=16){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);sat+=mx-mn;n++}
+    return sat/Math.max(1,n)>28?'a color':'blanco y negro / tonos suaves';
+  }catch(e){return 'a color'}
+}
+function drawLabelSheet(clean){
+  const cv=$q('#nx-label-sheet');if(!cv)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const {per,cols,rows}=labelCalc(),mx=70,my=80,gap=18;
+  const cw=(W-mx*2-gap*(cols-1))/cols,ch=(H-my*2-gap*(rows-1))/rows;
+  x.strokeStyle='#a855f7';x.setLineDash([14,10]);x.lineWidth=3;x.strokeRect(mx-28,my-28,W-(mx-28)*2,H-(my-28)*2);x.setLineDash([]);
+  x.fillStyle='#6d28d9';x.font='800 30px sans-serif';x.textAlign='left';x.fillText('Área de impresión · '+per+' etiquetas por hoja',mx,48);
+  const one=document.createElement('canvas');one.width=1000;one.height=650;drawLabelTo(one.getContext('2d'),1000,650);
+  for(let i=0;i<per;i++){const r=Math.floor(i/cols),col=i%cols,dx=mx+col*(cw+gap),dy=my+r*(ch+gap);
+    x.drawImage(one,dx,dy,cw,ch);x.strokeStyle='rgba(109,40,217,.55)';x.setLineDash([8,7]);x.lineWidth=2;x.strokeRect(dx,dy,cw,ch);x.setLineDash([])}
+  if(!clean){x.save();x.translate(W/2,H/2);x.rotate(-.45);x.font='900 64px sans-serif';x.textAlign='center';
+    x.fillStyle='rgba(124,58,237,.22)';for(let yy=-700;yy<=700;yy+=190)x.fillText('NightX-Store · VISTA PREVIA',0,yy);x.restore()}
+}
+function drawLabel(){
+  const cv=$q('#nx-label-canvas');if(!cv)return;
+  drawLabelTo(cv.getContext('2d'),cv.width,cv.height);drawLabelSheet(false);
+  const name=$q('#nx-label-name').value.trim(),grade=$q('#nx-label-grade').value.trim(),subj=$q('#nx-label-subject').value.trim();
+  const c=labelCalc(),ink=labelInk(),tpl=nxLabelTpl?nxLabelTpl.name:'diseño elegido';
+  const totalTxt=c.price?fmt(c.total,'MXN'):'a cotizar';
+  $q('#nx-label-wa').href=waLink('Hola NightX-Store 🌙 Quiero etiquetas escolares «'+tpl+'».'+(name?' Nombre: '+name+'.':'')+(grade?' Grado/grupo: '+grade+'.':'')+(subj?' Materia: '+subj+'.':'')+' Cantidad: '+c.qty+' etiquetas ('+c.per+' por hoja = '+c.sheets+' hoja(s)), tinta '+ink+'. Total estimado: '+totalTxt+'.');
+  $q('#nx-label-status').textContent='Vista previa con tus datos. La hoja limpia para imprimir la tiene Eduardo en Admin.';
+  const tt=$q('#nx-label-total');if(tt)tt.innerHTML='<b>'+c.qty+' etiquetas</b> · '+c.per+' por hoja ('+c.cols+'×'+c.rows+') · <b>'+c.sheets+' hoja(s)</b> · tinta '+ink+' · Total estimado: <b>'+totalTxt+'</b>'+(c.price?' ('+fmt(c.price,'MXN')+' por hoja)':' — Eduardo te confirma el precio por WhatsApp.');
+}
+function labelSheetCanvas(){drawLabelSheet(true);const src=$q('#nx-label-sheet');
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
+  c.getContext('2d').drawImage(src,0,0);drawLabelSheet(false);return c}
+function initLabels(){
+  const up=$q('#nx-label-upload');if(!up||up._nx)return;up._nx=true;
+  renderLabelTemplateOptions();loadLabelTemplate();
+  $q('#nx-label-template').addEventListener('change',loadLabelTemplate);
+  up.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;nxLabelImg=await loadImageFile(f);nxLabelZones=[];drawLabel()});
+  ['nx-label-name','nx-label-grade','nx-label-subject','nx-label-color','nx-label-qty','nx-label-price-sheet'].forEach(id=>$q('#'+id).addEventListener('input',drawLabel));$q('#nx-label-persheet').addEventListener('change',drawLabel);
+  $q('#nx-label-textsize').addEventListener('input',e=>{$q('#nx-label-textsize-v').textContent=e.target.value;drawLabel()});
+  $q('#nx-label-texty').addEventListener('input',e=>{$q('#nx-label-texty-v').textContent=e.target.value+'%';drawLabel()});
+  $q('#nx-label-solid').addEventListener('change',drawLabel);
+  $q('#nx-label-zone-mode').addEventListener('click',e=>{nxLabelZoneMode=!nxLabelZoneMode;e.target.textContent='✏️ Marcar zona a difuminar: '+(nxLabelZoneMode?'ACTIVADO':'DESACTIVADO')});
+  $q('#nx-label-zones-clear').addEventListener('click',()=>{nxLabelZones=[];drawLabel()});
+  const cv=$q('#nx-label-canvas');
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
+  cv.addEventListener('pointerdown',e=>{if(!nxLabelZoneMode)return;const p=pos(e);nxLabelDrag={x:p.x,y:p.y,w:0,h:0,sx:p.x,sy:p.y};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!nxLabelDrag)return;const p=pos(e);
+    nxLabelDrag.x=Math.min(nxLabelDrag.sx,p.x);nxLabelDrag.y=Math.min(nxLabelDrag.sy,p.y);
+    nxLabelDrag.w=Math.abs(p.x-nxLabelDrag.sx);nxLabelDrag.h=Math.abs(p.y-nxLabelDrag.sy);drawLabel()});
+  cv.addEventListener('pointerup',()=>{if(nxLabelDrag&&nxLabelDrag.w>.02&&nxLabelDrag.h>.02)
+    nxLabelZones.push({x:nxLabelDrag.x,y:nxLabelDrag.y,w:nxLabelDrag.w,h:nxLabelDrag.h});
+    nxLabelDrag=null;drawLabel()});
+  const cropBtn=$q('#nx-label-crop');if(cropBtn)cropBtn.addEventListener('click',()=>{
+    if(!nxLabelImg)return toast('Primero sube la imagen de la hoja.');
+    const gx=+($q('#nx-crop-x').value||0)/100,gy=+($q('#nx-crop-y').value||0)/100,gw=Math.max(.05,(+$q('#nx-crop-w').value||50)/100),gh=Math.max(.05,(+$q('#nx-crop-h').value||25)/100);
+    const c=document.createElement('canvas');c.width=Math.round(nxLabelImg.width*gw);c.height=Math.round(nxLabelImg.height*gh);
+    c.getContext('2d').drawImage(nxLabelImg,nxLabelImg.width*gx,nxLabelImg.height*gy,c.width,c.height,0,0,c.width,c.height);
+    const img=new Image();img.onload=()=>{nxLabelImg=img;nxLabelZones=[];drawLabel();toast('Etiqueta recortada ✓ Ahora difumina datos y guarda la plantilla.')};img.src=c.toDataURL('image/jpeg',.9);
+  });
+  const llo=$q('#nx-label-logout');if(llo)llo.addEventListener('click',nxLogoutToStore);
+  $q('#nx-label-download-sheet').addEventListener('click',async()=>downloadBlob(await canvasBlob(labelSheetCanvas()),'nightx-etiquetas-planilla.png'));
+  $q('#nx-label-download-pdf').addEventListener('click',()=>downloadBlob(makePdf([labelSheetCanvas()]),'nightx-etiquetas-planilla.pdf'));
+  $q('#nx-label-save-template').addEventListener('click',()=>{
+    if(!nxLabelImg)return toast('Primero elige o sube un diseño.');
+    const name=prompt('Nombre de la plantilla de etiquetas:','Etiqueta escolar '+(ensureSettings().labelTemplates.length+1));
+    if(!name)return;
+    const c=document.createElement('canvas');const s=Math.min(1,900/nxLabelImg.width);
+    c.width=Math.round(nxLabelImg.width*s);c.height=Math.round(nxLabelImg.height*s);
+    c.getContext('2d').drawImage(nxLabelImg,0,0,c.width,c.height);
+    const data=c.toDataURL('image/jpeg',.72);
+    if(data.length>520000)return toast('Esa imagen quedó pesada para publicarla en el catálogo. Usa una más ligera.');
+    ensureSettings().labelTemplates.push({id:'lbl-'+Date.now(),name,img:data,zones:JSON.parse(JSON.stringify(nxLabelZones)),textSize:+$q('#nx-label-textsize').value,textY:+$q('#nx-label-texty').value,color:$q('#nx-label-color').value,solid:$q('#nx-label-solid').checked,perSheet:+$q('#nx-label-persheet').value,priceSheet:parseFloat($q('#nx-label-price-sheet').value)||0});
+    markDirty();renderLabelTemplateOptions();toast('Plantilla guardada. Publícala con la barra de actualizar.');
+  });
+  drawLabel();
+}
+
+/* ───────── 1) Marketing separado + 3) POS/Admin ───────── */
+const NX_POS_TABS=['cobrar','pagos','cotizador','archivo','ventas','productos'];
+let nxMode='pos',nxPendingMode=null,nxMktType='cartel',nxMktCovers=[];
+function rubrosDisponibles(){
+  const counts={};activeProducts().forEach(p=>counts[p.c]=(counts[p.c]||0)+1);
+  const rubros=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(c=>({name:c,count:counts[c]}));
+  const cc=collectionCounts();
+  Object.keys(cc).forEach(c=>{if(!rubros.some(r=>r.name===c))rubros.push({name:c,count:cc[c]})});
+  rubros.push({name:'Invitaciones digitales',count:null});
+  return rubros;
+}
+function seasonSuggestion(){
+  const m=new Date().getMonth()+1;
+  if(m===12)return{t:'🎄 Temporada navideña',d:'Cartel con regalos digitales e invitaciones de Año Nuevo.',type:'temporada',title:'🎄 Navidad y Año Nuevo NightX'};
+  if(m===1)return{t:'✨ Año Nuevo',d:'Invitaciones y libros para empezar el año.',type:'temporada',title:'✨ Año Nuevo NightX'};
+  if(m===2)return{t:'💘 San Valentín',d:'Invitaciones, detalles digitales y paquetes.',type:'temporada',title:'💘 San Valentín NightX'};
+  if(m===5)return{t:'💐 Día de las Madres',d:'Invitaciones, etiquetas y regalos digitales.',type:'temporada',title:'💐 Día de las Madres'};
+  if(m===8||m===9)return{t:'🎒 Regreso a clases',d:'Etiquetas escolares, investigaciones, impresiones y libros.',type:'temporada',title:'🎒 Regreso a clases'};
+  if(m===10)return{t:'🎃 Halloween / Terror',d:'Colección de terror y libros para colorear.',type:'coleccion',title:'🎃 Terror en NightX'};
+  return{t:'🌙 Promo de temporada',d:'Destaca lo que tengas en oferta o lo más nuevo.',type:'temporada',title:'🌙 Promo NightX'};
+}
+function marketingSuggestions(){
+  const counts=collectionCounts();
+  const topColl=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||'Harry Potter';
+  const featured=activeProducts().find(p=>p.f&&!p.o)||activeProducts()[0];
+  const newest=[...activeProducts()].sort((a,b)=>b.id-a.id)[0];
+  return [
+    {type:'cartel',t:'🖼️ Cartel general NightX',d:'Como tu imagen: rubros, beneficios y WhatsApp grande. Ideal para fijar en Facebook y estados.'},
+    {type:'rubros',t:'🧾 Rubros de la tienda',d:'Anuncia todo lo que vendes hoy; se actualiza con tus categorías y colecciones.'},
+    {type:'producto',t:'⭐ Producto destacado',d:featured?featured.n:'Elige un producto para anunciarlo.',productId:featured&&featured.id},
+    {type:'paquete',t:'📦 Paquete / colección completa',d:'Junta una colección y véndela como paquete a cotizar.'},
+    {type:'coleccion',t:'✨ Colección: '+topColl,d:(counts[topColl]||0)+' productos ordenados automáticamente.',collection:topColl},
+    {type:'nuevo',t:'🆕 Lo más nuevo',d:newest?newest.n:'Anuncia tu último producto agregado.',productId:newest&&newest.id},
+    seasonSuggestion(),
+  ];
+}
+function buildAdminPanels(){
+  if($q('[data-panel="nxmarketing"]'))return;
+  const tabs=$q('.tabs');if(!tabs)return;
+  const old=$q('[data-tab="marketing"]');if(old)old.textContent='Cupones y promos';
+  tabs.insertAdjacentHTML('beforeend',
+    '<button type="button" data-tab="nxmarketing">📣 Marketing</button>'+
+    '<button type="button" data-tab="nxorden">🗂️ Orden y colecciones</button>'+
+    '<button type="button" data-tab="nxcolorear">🎨 Colorear (Admin)</button>'+
+    '<button type="button" data-tab="nxetiquetas">🏷️ Etiquetas (Admin)</button>'+'<button type="button" data-tab="nxprecios">🤖 Asistente de precios</button>');
+  const host=$q('#pos .wrap');if(!host)return;
+  host.insertAdjacentHTML('beforeend',`
+  <section data-panel="nxmarketing" hidden>
+    <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
+    <div class="panel"><h3>📣 Marketing NightX — ¿qué anuncio hacemos hoy?</h3>
+      <p class="nx-note">Elige una recomendación según lo que tenga tu página hoy. Se genera la <b>imagen + el texto</b> listos para Facebook, WhatsApp o TikTok. Tú solo descargas/compartes y publicas.</p>
+      <div class="nx-sugg" id="nx-mkt-sugg"></div>
+      <div class="nx-grid2">
+        <div>
+          <div class="form-grid">
+            <div class="field"><label for="nx-mkt-type">Tipo de anuncio</label><select id="nx-mkt-type">
+              <option value="cartel">Cartel general (como tu imagen)</option><option value="rubros">Rubros de la tienda</option>
+              <option value="producto">Producto</option><option value="paquete">Paquete</option>
+              <option value="coleccion">Colección</option><option value="nuevo">Lo más nuevo</option>
+              <option value="temporada">Temporada / promoción</option></select></div>
+            <div class="field"><label for="nx-mkt-format">Formato / red</label><select id="nx-mkt-format">
+              <option value="1080x1080">Facebook / WhatsApp cuadrado</option>
+              <option value="1080x1350">Facebook / Instagram vertical</option>
+              <option value="1080x1920">TikTok / historia / estado</option></select></div>
+            <div class="field"><label for="nx-mkt-title">Título del anuncio</label><input id="nx-mkt-title" value="NightX-Store"></div>
+            <div class="field"><label for="nx-mkt-subtitle">Subtítulo</label><input id="nx-mkt-subtitle" value="TIENDA DIGITAL"></div>
+            <div class="field"><label for="nx-mkt-collection">Colección</label><select id="nx-mkt-collection"></select></div>
+            <div class="field"><label for="nx-mkt-offer">Oferta / promoción (opcional)</label><input id="nx-mkt-offer" placeholder="Ej. -20% esta semana · Paquete completo"></div>
+            <div class="field"><label for="nx-mkt-pkgprice">Precio del paquete/producto (opcional)</label><input id="nx-mkt-pkgprice" placeholder="Ej. $299 MXN"></div>
+            <label class="check"><input type="checkbox" id="nx-mkt-qr-store" checked> QR de la tienda en el cartel</label>
+            <label class="check"><input type="checkbox" id="nx-mkt-qr-wa" checked> QR de WhatsApp en el cartel</label>
+            <div class="field"><label for="nx-mkt-product">Producto (buscar)</label><input id="nx-mkt-product" list="nx-mkt-products" placeholder="Escribe el nombre…"><datalist id="nx-mkt-products"></datalist></div>
+          </div>
+          <h4>Portadas del anuncio / paquete (elige 4 a 7, en orden)</h4>
+          <p class="nx-note">Salen de tu catálogo/colección. Si el paquete trae más libros que productos en NightX (ej. FNAF), sube portadas extra solo para la propaganda: no se publican como productos.</p>
+          <div class="nx-coverpick" id="nx-mkt-covers"></div>
+          <div class="mini-row"><button class="btn btn-ghost btn-sm" id="nx-mkt-cover-auto" type="button">Portadas automáticas de la colección</button>
+          <button class="btn btn-ghost btn-sm" id="nx-mkt-cover-add" type="button">Agregar portada del producto buscado</button></div>
+          <div class="field"><label for="nx-mkt-cover-files">Subir portadas extra (solo propaganda)</label><input id="nx-mkt-cover-files" type="file" accept="image/*" multiple></div>
+          <h4>Rubros a mostrar (máx. 6, salen de tu página)</h4>
+          <div class="nx-checks" id="nx-mkt-rubros"></div>
+          <div class="field"><label for="nx-mkt-caption">Texto listo para publicar</label><textarea id="nx-mkt-caption" rows="8"></textarea></div>
+          <div class="mini-row">
+            <button class="btn btn-primary" id="nx-mkt-download" type="button">Descargar imagen</button>
+            <button class="btn btn-ghost" id="nx-mkt-share" type="button">Compartir</button>
+            <button class="btn btn-wa" id="nx-mkt-copy" type="button">Copiar texto</button>
+          </div>
+        </div>
+        <div><canvas id="nx-mkt-canvas" class="nx-canvas" width="1080" height="1080" aria-label="Vista previa del anuncio"></canvas></div>
+      </div>
+    </div>
+  </section>
+  <section data-panel="nxorden" hidden>
+    <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
+    <div class="panel"><h3>🗂️ Orden y colecciones automáticas</h3>
+      <p class="nx-note">Cada producto se ordena solo por su nombre (Harry Potter, Terror, FNAF, Colorear, Etiquetas…). Si alguno quedó mal, búscalo aquí, corrige sus colecciones y guarda; tu corrección manda sobre lo automático y se publica con la barra de actualizar.</p>
+      <div id="nx-orden-counts" class="nx-coll-chips"></div>
+      <div class="form-grid"><div class="field"><label for="nx-newcoll-name">Nueva colección/categoría</label><input id="nx-newcoll-name" placeholder="Ej. Clásicos, Romance, Ciencia"></div>
+      <div class="field"><label for="nx-newcoll-keys">Palabras clave (separadas por coma)</label><input id="nx-newcoll-keys" placeholder="Ej. clasico, cervantes, quijote"></div></div>
+      <div class="mini-row"><button class="btn btn-primary btn-sm" id="nx-newcoll-add" type="button">Agregar colección (se ordena sola por palabras clave)</button></div>
+      <div id="nx-customcoll-list"></div>
+      <div class="field"><label for="nx-orden-q">Buscar producto a corregir</label><input id="nx-orden-q" type="search" placeholder="Nombre del producto…"></div>
+      <div id="nx-orden-list"></div>
+    </div>
+  </section>
+  <section data-panel="nxcolorear" hidden>
+    <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
+    <div class="panel"><h3>🎨 Libros para colorear (Admin)</h3>
+      <p class="nx-note">Los PDF completos <b>no van al repositorio público</b>: guárdalos en tu lap o memoria y entrégalos por WhatsApp tras el pago. En la tienda solo se publica portada, vista previa y precio/cotizar. Ko-fi sigue siendo bodega de tus demás archivos.</p>
+      <div class="mini-row"><button class="btn btn-primary" id="nx-open-creator" type="button">Abrir creador en modo Admin (original sin marca de agua)</button></div>
+      <p class="nx-note">Ahí subes páginas a color o blanco y negro, ajustas el trazo, descargas el PDF original con portada y, si quieres, lo agregas como libro a la venta a cotizar.</p>
+      <h4>Pedidos de colorear: validar pago antes de entregar</h4>
+      <p class="nx-note">Las imágenes originales del cliente <b>no llegan solas a la página</b>: te las manda por WhatsApp con su código de pedido. Aquí registras el pedido, marcas pagado/pendiente y solo entregas el PDF limpio por WhatsApp cuando esté pagado.</p>
+      <div class="form-grid"><div class="field"><label for="nx-col-order-code">Código del cliente</label><input id="nx-col-order-code" placeholder="COL-XXXXX"></div>
+      <div class="field"><label for="nx-col-order-title">Título / cliente</label><input id="nx-col-order-title" placeholder="Libro y nombre"></div></div>
+      <div class="mini-row"><button class="btn btn-primary btn-sm" id="nx-col-order-add" type="button">Registrar pedido (pendiente)</button></div>
+      <div id="nx-col-orders"></div>
+    </div>
+  </section>
+  <section data-panel="nxprecios" hidden>
+    <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
+    <div class="panel"><h3>🤖 Asistente de precios NightX</h3>
+      <p class="nx-note">Dime qué es y te sugiero <b>precio mínimo, medio y máximo con el porqué</b>, usando tus precios actuales, tu costo, tu tiempo y la demanda. Es un estimado con tus datos, no precio de mercado en vivo.</p>
+      <div class="nx-chat">
+        <div class="nx-bubble">👋 ¿Qué quieres poner a la venta? Escribe nombre y autor si es libro, o busca uno que ya tengas y te digo qué es y a cuánto está.</div>
+        <div class="form-grid">
+          <div class="field"><label for="nx-price-name">Nombre / autor o producto existente</label><input id="nx-price-name" list="nx-price-products" placeholder="Ej. Libro de… — Autor"><datalist id="nx-price-products"></datalist></div>
+          <div class="field"><label for="nx-price-cat">Categoría</label><select id="nx-price-cat"></select></div>
+          <div class="field"><label for="nx-price-kind">¿Qué es?</label><select id="nx-price-kind"><option value="libro">Libro / PDF</option><option value="digital">Producto digital</option><option value="software">Software / programa</option><option value="fisico">Físico / papelería</option><option value="servicio">Servicio (tu tiempo)</option><option value="paquete">Paquete / colección</option></select></div>
+          <div class="field"><label for="nx-price-free">¿Te salió gratis / es gratis oficial?</label><select id="nx-price-free"><option value="no">No, me costó</option><option value="gratis">Me salió gratis</option><option value="oficial">Es gratis oficial (se baja libre)</option></select></div>
+          <div class="field"><label for="nx-price-cost">¿Cuánto te costó? MXN</label><input id="nx-price-cost" type="number" min="0" step="1" value="0"></div>
+          <div class="field"><label for="nx-price-time">Tu tiempo (minutos)</label><input id="nx-price-time" type="number" min="0" step="1" value="15"></div>
+          <div class="field"><label for="nx-price-demand">Demanda</label><select id="nx-price-demand"><option value="0.9">Poca / promoción</option><option value="1" selected>Normal</option><option value="1.2">Alta, lo piden mucho</option></select></div>
+          <div class="field"><label for="nx-price-qty">Cantidad / libros del paquete</label><input id="nx-price-qty" type="number" min="1" step="1" value="1"></div>
+        </div>
+        <div class="mini-row"><button class="btn btn-primary" id="nx-price-go" type="button">Dime a cuánto lo pongo</button></div>
+        <div id="nx-price-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+  <section data-panel="nxetiquetas" hidden>
+    <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
+    <div class="panel"><h3>🏷️ Etiquetas escolares (Admin)</h3>
+      <p class="nx-note">Sube tus diseños como plantillas desde el editor público en modo Admin: marcas la zona de datos de ejemplo para difuminarla/taparla, pones datos nuevos y guardas la plantilla. Se publica como imagen ligera en <code>catalogo.json</code>; sube pocas y ligeras.</p>
+      <div class="mini-row"><button class="btn btn-primary" id="nx-open-labels" type="button">Abrir editor de etiquetas en modo Admin</button></div>
+      <h4>Plantillas guardadas</h4><div id="nx-label-admin-list"></div>
+    </div>
+  </section>`);
+  $$q('.tabs button').forEach(b=>{
+    b.dataset.nxgroup=b.dataset.tab==='nxprecios'?'both':(NX_POS_TABS.includes(b.dataset.tab)?'pos':'admin');
+    if(!b._nxBound){b._nxBound=true;b.addEventListener('click',()=>{if(['nxmarketing','nxorden','nxcolorear','nxetiquetas','nxprecios'].includes(b.dataset.tab))switchTab(b.dataset.tab)})}
+  });
+  initMarketing();initOrden();initPriceAssistant();initColOrders();
+  $$q('[data-nx-logout]').forEach(b=>b.addEventListener('click',nxLogoutToStore));
+  $q('#nx-open-creator').addEventListener('click',()=>openCreatorAdmin('#colorear'));
+  $q('#nx-open-labels').addEventListener('click',()=>openCreatorAdmin('#etiquetas'));
+  renderLabelAdminList();
+}
+function openCreatorAdmin(hash){
+  nxAdminCreator=true;
+  const a=$q('#nx-col-admin'),b=$q('#nx-label-admin');if(a)a.hidden=false;if(b)b.hidden=false;
+  ['#nx-label-editor','#nx-label-upload-field','#nx-label-color-field','#nx-label-download-sheet','#nx-label-download-pdf'].forEach(sel=>{const el=$q(sel);if(el)el.hidden=false});
+  document.body.dataset.mode='store';
+  setTimeout(()=>{const el=$q(hash);if(el)el.scrollIntoView({behavior:'smooth'})},60);
+  toast('Modo Admin activado en el editor. Tu contraseña no se muestra.');
+}
+function renderLabelAdminList(){
+  const host=$q('#nx-label-admin-list');if(!host)return;
+  const list=ensureSettings().labelTemplates||[];
+  host.innerHTML=list.length?list.map((t,i)=>'<div class="mini-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0"><span><b>'+esc2(t.name)+'</b></span><button class="btn btn-ghost btn-sm" type="button" data-nx-label-del="'+i+'">Eliminar plantilla</button></div>').join('')
+    :'<p class="nx-note">Aún no guardas plantillas propias. En la tienda se muestran los diseños de etiquetas que ya tienes en el catálogo.</p>';
+  host.querySelectorAll('[data-nx-label-del]').forEach(b=>b.onclick=()=>{
+    ensureSettings().labelTemplates.splice(+b.dataset.nxLabelDel,1);markDirty();renderLabelAdminList();renderLabelTemplateOptions();loadLabelTemplate();
+    toast('Plantilla eliminada. Publica con la barra de actualizar.');
+  });
+}
+function setNxMode(mode,tab){
+  nxMode=mode;
+  document.body.classList.toggle('nx-adminmode',mode==='admin');
+  document.body.classList.toggle('nx-posmode',mode==='pos');
+  $$q('.nx-mode button').forEach(b=>b.classList.toggle('on',b.dataset.nxmode===mode));
+  const h=$q('.pos-head h2');if(h)h.textContent=mode==='admin'?'Admin NightX':'POS · Cobrar y ventas';
+  const target=tab||(mode==='admin'?'nxmarketing':'cobrar');
+  if(typeof switchTab==='function')switchTab(target);
+}
+function buildModeSwitch(){
+  if($q('.nx-mode'))return;
+  const head=$q('.pos-head');if(!head)return;
+  const sw=document.createElement('span');sw.className='nx-mode';sw.setAttribute('role','group');sw.setAttribute('aria-label','POS o Admin');
+  sw.innerHTML='<button type="button" data-nxmode="pos" class="on">POS</button><button type="button" data-nxmode="admin">Admin</button>';
+  head.insertBefore(sw,head.children[2]||null);
+  sw.addEventListener('click',e=>{const b=e.target.closest('[data-nxmode]');if(b)setNxMode(b.dataset.nxmode)});
+  const top=$q('.top-actions');
+  if(top&&!$q('#btn-admin-discreet')){
+    const b=document.createElement('button');b.className='icon-btn';b.id='btn-admin-discreet';b.type='button';
+    b.title='Admin';b.setAttribute('aria-label','Entrar a Admin');
+    b.innerHTML='<span class="hide-m">Admin</span>';
+    b.addEventListener('click',()=>{
+      nxPendingMode='admin';
+      if(typeof posUnlocked!=='undefined'&&posUnlocked){document.body.dataset.mode='pos';setNxMode('admin')}
+      else $q('#btn-pos').click();
+    });
+    top.appendChild(b);
+  }
+  const lock=$q('#btn-lock');if(lock)lock.textContent='Bloquear';
+}
+
+function nxStoreUrl(){return 'https://edward019-hash.github.io/Nightx/'}
+function nxWaUrl(){const n=String(CAT.settings.whatsapp||'527862626980').replace(/\D/g,'');return 'https://wa.me/'+n}
+function nxQrUrl(data){return 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=8&data='+encodeURIComponent(data)}
+function autoMktCovers(){
+  const type=$q('#nx-mkt-type').value;
+  let prods=[];
+  if(type==='coleccion'||type==='paquete')prods=activeProducts().filter(p=>productCollections(p).includes($q('#nx-mkt-collection').value));
+  else if(type==='producto'||type==='nuevo')prods=[mktProduct()].filter(Boolean);
+  const seen=new Set();nxMktCovers=[];
+  prods.forEach(p=>{const src=coverOf(p);if(src&&!seen.has(src)&&nxMktCovers.length<7){seen.add(src);nxMktCovers.push({src,label:p.n})}});
+  renderMktCovers();
+}
+function renderMktCovers(){
+  const host=$q('#nx-mkt-covers');if(!host)return;
+  host.innerHTML=nxMktCovers.length?nxMktCovers.map((c,i)=>'<figure><img src="'+esc2(c.src)+'" alt=""><figcaption>'+esc2(c.label||('Portada '+(i+1)))+'</figcaption><div class="mini-row"><button type="button" class="btn btn-ghost" data-nxcover-move="'+i+':-1" aria-label="Mover antes">←</button><button type="button" class="btn btn-ghost" data-nxcover-move="'+i+':1" aria-label="Mover después">→</button><button type="button" class="btn btn-ghost" data-nxcover-del="'+i+'" aria-label="Quitar">✕</button></div></figure>').join('')
+    :'<p class="nx-note">Sin portadas elegidas: usa «Portadas automáticas» o sube extra.</p>';
+  host.querySelectorAll('[data-nxcover-del]').forEach(b=>b.onclick=()=>{nxMktCovers.splice(+b.dataset.nxcoverDel,1);renderMktCovers();drawMarketing()});
+  host.querySelectorAll('[data-nxcover-move]').forEach(b=>b.onclick=()=>{const [i,d]=b.dataset.nxcoverMove.split(':').map(Number);const j=i+d;if(j<0||j>=nxMktCovers.length)return;[nxMktCovers[i],nxMktCovers[j]]=[nxMktCovers[j],nxMktCovers[i]];renderMktCovers();drawMarketing()});
+}
+function selectedRubros(){return $$q('#nx-mkt-rubros input:checked').map(i=>i.value).slice(0,6)}
+function mktProduct(){
+  const name=$q('#nx-mkt-product').value.trim();
+  return activeProducts().find(p=>p.n===name)||activeProducts().find(p=>p.f&&!p.o)||activeProducts()[0];
+}
+function drawCover(x,img,dx,dy,w,h){
+  if(!img||!img.width){x.fillStyle='#3b0a18';x.fillRect(dx,dy,w,h);return}
+  const s=Math.max(w/img.width,h/img.height),iw=img.width*s,ih=img.height*s;
+  x.save();x.beginPath();x.rect(dx,dy,w,h);x.clip();x.drawImage(img,dx+(w-iw)/2,dy+(h-ih)/2,iw,ih);x.restore();
+}
+function loadImg(src){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+async function drawMarketing(){
+  const cv=$q('#nx-mkt-canvas');if(!cv)return;
+  const [W,H]=$q('#nx-mkt-format').value.split('x').map(Number);cv.width=W;cv.height=H;
+  const x=cv.getContext('2d'),type=$q('#nx-mkt-type').value;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d0518');g.addColorStop(.55,'#2a0a4a');g.addColorStop(1,'#12041f');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='#a855f7';x.lineWidth=8;x.strokeRect(28,28,W-56,H-56);
+  x.strokeStyle='rgba(168,85,247,.45)';x.lineWidth=3;x.strokeRect(48,48,W-96,H-96);
+  const hero=await loadImg('assets/img/img-47949f9b143a.webp');
+  const tall=H>W,heroW=tall?W*.92:W*.46,heroH=tall?H*.34:H*.62;
+  drawCover(x,hero,tall?W*.04:36,tall?70:90,heroW,heroH);
+  const tx=tall?W/2:W*.72;let ty=tall?H*.40:150;
+  x.textAlign='center';
+  x.fillStyle='#fff';x.font='900 '+(tall?92:84)+'px sans-serif';
+  wrapText(x,$q('#nx-mkt-title').value||'NightX-Store',tx,ty,tall?W-140:W*.5,92);ty+=tall?120:105;
+  x.fillStyle='#7c3aed';roundRect(x,tx-260,ty-52,520,72,36);x.fill();
+  x.fillStyle='#fff';x.font='900 40px sans-serif';x.fillText($q('#nx-mkt-subtitle').value||'TIENDA DIGITAL',tx,ty);ty+=86;
+  let lines=[];
+  if(type==='cartel'||type==='rubros'||type==='temporada')lines=selectedRubros();
+  else if(type==='coleccion'||type==='paquete'){
+    const coll=$q('#nx-mkt-collection').value;
+    lines=activeProducts().filter(p=>productCollections(p).includes(coll)).slice(0,5).map(p=>p.n);
+    if(!lines.length)lines=[coll];
+  }else{const p=mktProduct();lines=p?[p.n,(p.q||p.p==null?'Precio a cotizar':'Desde '+fmt(priceMXN(p),'MXN'))]:[]}
+  x.textAlign=tall?'center':'left';
+  const lx=tall?W/2:W*.50;
+  lines.slice(0,6).forEach(line=>{
+    x.fillStyle='#fff';x.font='800 '+(tall?42:38)+'px sans-serif';
+    const short=line.length>42?line.slice(0,41)+'…':line;
+    x.fillText((tall?'':'✦ ')+short,lx,ty);ty+=tall?62:58;
+  });
+  const offer=$q('#nx-mkt-offer')?.value.trim(),pkg=$q('#nx-mkt-pkgprice')?.value.trim();
+  if(offer||pkg){x.textAlign='center';x.fillStyle='#facc15';x.font='900 46px sans-serif';
+    x.fillText([offer,pkg].filter(Boolean).join(' · '),W/2,Math.min(ty+10,H-470));ty+=64}
+  if(['producto','nuevo','coleccion','paquete'].includes(type)){
+    if(!nxMktCovers.length)autoMktCovers();
+    const covers=nxMktCovers.slice(0,7),n=covers.length;
+    if(n){const cols=n<=4?n:Math.ceil(n/2),rows=Math.ceil(n/cols);
+      const areaW=W-160,cw=Math.min(230,(areaW-(cols-1)*16)/cols),chh=cw*1.28;
+      const startY=Math.min(ty+14,H-430-rows*chh-(rows-1)*14);
+      for(let i=0;i<n;i++){const r=Math.floor(i/cols),col=i%cols;
+        const rowN=Math.min(cols,n-r*cols),startX=W/2-(rowN*cw+(rowN-1)*16)/2;
+        const im=await loadImg(covers[i].src);drawCover(x,im,startX+col*(cw+16),startY+r*(chh+14),cw,chh);
+        x.strokeStyle='#a855f7';x.lineWidth=3;x.strokeRect(startX+col*(cw+16),startY+r*(chh+14),cw,chh)}}
+  }
+  const qrItems=[];
+  if($q('#nx-mkt-qr-store')?.checked)qrItems.push({url:nxStoreUrl(),label:'Tienda NightX'});
+  if($q('#nx-mkt-qr-wa')?.checked)qrItems.push({url:nxWaUrl(),label:'WhatsApp'});
+  if(qrItems.length&&(type==='cartel'||type==='rubros'||type==='temporada'||type==='paquete'||type==='coleccion')){
+    const qs=tall?190:150,qy=H-(tall?560:520),startX=tall?W/2-(qrItems.length*qs+(qrItems.length-1)*36)/2:W-(qrItems.length*qs+(qrItems.length-1)*36)-70;
+    for(let i=0;i<qrItems.length;i++){const im=await loadImg(nxQrUrl(qrItems[i].url));const dx=startX+i*(qs+36);
+      x.fillStyle='#fff';roundRect(x,dx-10,qy-10,qs+20,qs+58,18);x.fill();
+      if(im)x.drawImage(im,dx,qy,qs,qs);else{x.fillStyle='#111';x.font='700 24px sans-serif';x.textAlign='center';x.fillText('QR sin conexión',dx+qs/2,qy+qs/2)}
+      x.fillStyle='#24103f';x.font='900 28px sans-serif';x.textAlign='center';x.fillText(qrItems[i].label,dx+qs/2,qy+qs+38)}
+  }
+  const badges=['⚡ Entrega inmediata','🛡️ Servicio confiable','📚 Amplio catálogo'];
+  const by=H-300,bw=(W-140)/3;
+  badges.forEach((b,i)=>{x.fillStyle='rgba(124,58,237,.25)';roundRect(x,52+i*(bw+18),by,bw,86,43);x.fill();
+    x.strokeStyle='#a855f7';x.lineWidth=3;roundRect(x,52+i*(bw+18),by,bw,86,43);x.stroke();
+    x.fillStyle='#fff';x.font='900 30px sans-serif';x.textAlign='center';x.fillText(b,52+i*(bw+18)+bw/2,by+54)});
+  x.fillStyle='#fff';roundRect(x,90,H-185,W-180,112,56);x.fill();
+  x.fillStyle='#128c4a';x.beginPath();x.arc(175,H-129,42,0,7);x.fill();
+  x.fillStyle='#fff';x.font='900 48px sans-serif';x.fillText('✆',175,H-112);
+  x.fillStyle='#111';x.font='900 64px sans-serif';x.textAlign='center';
+  x.fillText(String(CAT.settings.whatsappDisplay||'786 262 6980').replace(/\s/g,''),W/2+40,H-106);
+  x.fillStyle='#d8b4fe';x.font='800 30px sans-serif';x.fillText('Pide por WhatsApp · NightX-Store',W/2,H-42);
+  updateMktCaption();
+}
+function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrapText(x,text,cx,y,maxW,lh){
+  const words=String(text).split(' ');let line='',yy=y;
+  words.forEach(w=>{const test=line?line+' '+w:w;
+    if(x.measureText(test).width>maxW&&line){x.fillText(line,cx,yy);yy+=lh;line=w}else line=test});
+  x.fillText(line,cx,yy);
+}
+function updateMktCaption(){
+  const type=$q('#nx-mkt-type').value,title=$q('#nx-mkt-title').value;
+  const wa=CAT.settings.whatsappDisplay||'786 262 6980';
+  let body='';
+  if(type==='coleccion'||type==='paquete')body='✨ Colección '+$q('#nx-mkt-collection').value+' en NightX-Store. Pide la tuya o arma tu paquete.';
+  else if(type==='producto'||type==='nuevo'){const p=mktProduct();body='⭐ '+(p?p.n:'Producto NightX')+(p&&p.p!=null&&!p.q?' · desde '+fmt(priceMXN(p),'MXN'):' · precio a cotizar')+'.'}
+  else body='🌙 '+title+': '+selectedRubros().join(' · ')+'.';
+  const offer2=$q('#nx-mkt-offer')?.value.trim(),pkg2=$q('#nx-mkt-pkgprice')?.value.trim();if(offer2||pkg2)body+='\n🏷️ '+[offer2,pkg2].filter(Boolean).join(' · ');$q('#nx-mkt-caption').value=body+'\n⚡ Entrega inmediata · 🛡️ Servicio confiable · 📚 Amplio catálogo\n📲 Pide por WhatsApp: '+wa+'\n🔗 https://edward019-hash.github.io/Nightx/\n#NightXStore #TiendaDigital';
+}
+function renderMarketingPanel(){
+  const sugg=$q('#nx-mkt-sugg');if(!sugg)return;
+  const list=marketingSuggestions();
+  sugg.innerHTML=list.map((s,i)=>'<button type="button" data-nxsugg="'+i+'" class="'+(s.type===nxMktType?'on':'')+'"><b>'+esc2(s.t)+'</b>'+esc2(s.d)+'</button>').join('');
+  sugg.querySelectorAll('[data-nxsugg]').forEach(b=>b.onclick=()=>{
+    const s=list[+b.dataset.nxsugg];nxMktType=s.type;$q('#nx-mkt-type').value=s.type;
+    if(s.title)$q('#nx-mkt-title').value=s.title;
+    if(s.collection)$q('#nx-mkt-collection').value=s.collection;
+    if(s.productId){const p=byId(s.productId);if(p)$q('#nx-mkt-product').value=p.n}
+    renderMarketingPanel();
+  });
+  const rubros=rubrosDisponibles();
+  const prev=selectedRubros();
+  $q('#nx-mkt-rubros').innerHTML=rubros.slice(0,18).map((r,i)=>
+    '<label><input type="checkbox" value="'+esc2(r.name)+'" '+((prev.length?prev.includes(r.name):i<6)?'checked':'')+'> '+esc2(r.name)+(r.count!=null?' <small>('+r.count+')</small>':'')+'</label>').join('');
+  $q('#nx-mkt-rubros').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{
+    if(selectedRubros().length>6){i.checked=false;toast('Máximo 6 rubros para que el cartel se lea bien.');return}
+    drawMarketing();
+  }));
+  const counts=collectionCounts();
+  $q('#nx-mkt-collection').innerHTML=allCollections().filter(c=>counts[c.name]).map(c=>'<option>'+esc2(c.name)+'</option>').join('');
+  $q('#nx-mkt-products').innerHTML=activeProducts().slice(0,900).map(p=>'<option value="'+esc2(p.n)+'"></option>').join('');
+  drawMarketing();
+}
+function initMarketing(){
+  ['nx-mkt-type','nx-mkt-format','nx-mkt-collection'].forEach(id=>$q('#'+id).addEventListener('change',e=>{nxMktType=$q('#nx-mkt-type').value;drawMarketing()}));
+  ['nx-mkt-title','nx-mkt-subtitle','nx-mkt-product','nx-mkt-offer','nx-mkt-pkgprice'].forEach(id=>$q('#'+id).addEventListener('input',drawMarketing));
+  ['nx-mkt-qr-store','nx-mkt-qr-wa'].forEach(id=>$q('#'+id).addEventListener('change',drawMarketing));
+  $q('#nx-mkt-type').addEventListener('change',autoMktCovers);
+  $q('#nx-mkt-collection').addEventListener('change',autoMktCovers);
+  $q('#nx-mkt-cover-auto').addEventListener('click',()=>{autoMktCovers();drawMarketing()});
+  $q('#nx-mkt-cover-add').addEventListener('click',()=>{const pr=mktProduct();if(pr&&nxMktCovers.length<7){nxMktCovers.push({src:coverOf(pr),label:pr.n});renderMktCovers();drawMarketing()}else toast('Máximo 7 portadas.')});
+  $q('#nx-mkt-cover-files').addEventListener('change',async e=>{for(const f of e.target.files){if(nxMktCovers.length>=7)break;const img=await loadImageFile(f);nxMktCovers.push({src:img.src,label:f.name.replace(/\.[^.]+$/,'')})}renderMktCovers();drawMarketing()});
+  $q('#nx-mkt-download').addEventListener('click',async()=>downloadBlob(await canvasBlob($q('#nx-mkt-canvas')),'nightx-anuncio.png'));
+  $q('#nx-mkt-copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($q('#nx-mkt-caption').value);toast('Texto copiado ✓')}catch(e){toast('Copia el texto manualmente.')}});
+  $q('#nx-mkt-share').addEventListener('click',async()=>{
+    const blob=await canvasBlob($q('#nx-mkt-canvas')),file=new File([blob],'nightx-anuncio.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],text:$q('#nx-mkt-caption').value,title:'NightX-Store'});return}catch(e){}
+    }
+    downloadBlob(blob,'nightx-anuncio.png');
+    try{await navigator.clipboard.writeText($q('#nx-mkt-caption').value)}catch(e){}
+    toast('Imagen descargada y texto copiado: súbelos a Facebook, WhatsApp o TikTok.');
+  });
+  renderMarketingPanel();autoMktCovers();
+}
+/* Orden / corrección manual */
+function renderOrden(){
+  const host=$q('#nx-orden-list');if(!host)return;
+  const counts=collectionCounts();
+  $q('#nx-orden-counts').innerHTML=allCollections().filter(c=>counts[c.name]).map(c=>'<button type="button">'+c.icon+' '+esc2(c.name)+'<small>'+counts[c.name]+'</small></button>').join('');
+  const cl=$q('#nx-customcoll-list');if(cl){const cust=ensureSettings().customCollections||[];
+    cl.innerHTML=cust.length?'<p class="nx-note">Tus colecciones: '+cust.map((c,i)=>esc2(c.name)+' ('+esc2(c.keywords)+') <button type="button" class="btn btn-ghost btn-sm" data-nxcoll-del="'+i+'">Borrar</button>').join(' · ')+'</p>':'';
+    cl.querySelectorAll('[data-nxcoll-del]').forEach(b=>b.onclick=()=>{ensureSettings().customCollections.splice(+b.dataset.nxcollDel,1);markDirty();renderStore();renderOrden()});}
+  const q=norm2($q('#nx-orden-q').value);
+  const list=activeProducts().filter(p=>!q||norm2(p.n).includes(q)).slice(0,40);
+  host.innerHTML=list.map(p=>{
+    const cur=productCollections(p);
+    return '<div style="border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0"><b>'+esc2(p.n)+'</b>'+
+      '<div class="nx-note">Categoría: '+esc2(p.c)+' · Automático: '+(autoCollections(p).join(', ')||'ninguna')+'</div>'+
+      '<div class="nx-checks">'+allCollections().map(c=>'<label><input type="checkbox" data-nxorden="'+p.id+'" value="'+esc2(c.name)+'" '+(cur.includes(c.name)?'checked':'')+'> '+c.icon+' '+esc2(c.name)+'</label>').join('')+'</div></div>';
+  }).join('')||'<p class="nx-note">Sin resultados.</p>';
+  host.querySelectorAll('[data-nxorden]').forEach(input=>input.addEventListener('change',()=>{
+    const p=byId(+input.dataset.nxorden);if(!p)return;
+    const checked=$$q('[data-nxorden="'+p.id+'"]:checked').map(i=>i.value);
+    const auto=autoCollections(p);
+    ensureSettings().collectionOverrides[p.id]={
+      add:checked.filter(c=>!auto.includes(c)),
+      remove:auto.filter(c=>!checked.includes(c))
+    };
+    markDirty();renderStore();renderOrden();
+    toast('Colecciones corregidas para «'+p.n+'». Publica con la barra de actualizar.');
+  }));
+}
+function initOrden(){$q('#nx-orden-q').addEventListener('input',renderOrden);
+  $q('#nx-newcoll-add').addEventListener('click',()=>{
+    const name=$q('#nx-newcoll-name').value.trim(),keys=$q('#nx-newcoll-keys').value.trim()||name;
+    if(!name)return toast('Escribe el nombre de la colección.');
+    if(allCollections().some(c=>norm2(c.name)===norm2(name)))return toast('Esa colección ya existe.');
+    ensureSettings().customCollections.push({name,icon:'✨',keywords:keys});markDirty();
+    $q('#nx-newcoll-name').value='';$q('#nx-newcoll-keys').value='';
+    renderStore();renderOrden();toast('Colección «'+name+'» creada. Publica con la barra de actualizar.');
+  });renderOrden()}
+
+/* ───────── Cierre de sesión al volver a tienda ───────── */
+function nxLogoutToStore(){
+  try{posUnlocked=false}catch(e){}
+  try{sessionStorage.removeItem('nx_pos_unlocked')}catch(e){}
+  nxAdminCreator=false;
+  ['#nx-col-admin','#nx-label-admin','#nx-label-editor','#nx-label-upload-field','#nx-label-color-field'].forEach(sel=>{const el=$q(sel);if(el)el.hidden=true});
+  ['#nx-label-download-sheet','#nx-label-download-pdf'].forEach(sel=>{const el=$q(sel);if(el)el.hidden=true});
+  document.body.dataset.mode='store';window.scrollTo({top:0});
+  if(window.__syncBar)window.__syncBar();
+  toast('Sesión cerrada. Para POS/Admin ingresa tu contraseña otra vez.');
+}
+/* ───────── Asistente de precios ───────── */
+function nxMedian(a){if(!a.length)return null;const x=[...a].sort((m,n)=>m-n);const m=Math.floor(x.length/2);return x.length%2?x[m]:(x[m-1]+x[m])/2}
+function nxNice(v){if(v<20)return Math.max(5,Math.round(v/5)*5);if(v<100)return Math.round(v/5)*5;if(v<1000)return Math.round(v/10)*10;return Math.round(v/50)*50}
+function nxPriceCalc(o){
+  const peers=CAT.products.filter(p=>p.c===o.cat&&p.p>0).map(priceMXN);
+  const med=nxMedian(peers);
+  const collPeers=o.name?activeProducts().filter(p=>productCollections(p).some(c=>norm2(o.name).includes(norm2(c)))&&p.p>0).map(priceMXN):[];
+  const collMed=nxMedian(collPeers);
+  const timeValue=(o.time/60)*100;
+  let base,why=[];
+  if(o.free==='oficial'){
+    base=Math.max(30,timeValue);why.push('Es gratis oficial: no cobres el archivo, cobra tu servicio de buscarlo, instalarlo/configurarlo y dar soporte (tu tiempo).');
+  }else if(o.kind==='servicio'||o.kind==='fisico'){
+    base=o.cost*(o.kind==='fisico'?2.2:1.5)+timeValue;why.push('Costo x'+(o.kind==='fisico'?'2.2 (material y merma)':'1.5')+' + tu tiempo a $100/h.');
+  }else{
+    base=Math.max(collMed||med||40,o.cost*3+timeValue*.5);
+    if(collMed)why.push('Productos parecidos de esa colección en tu tienda: mediana '+fmt(collMed,'MXN')+' ('+collPeers.length+').');
+    else if(med)why.push('En «'+o.cat+'» tus precios tienen mediana de '+fmt(med,'MXN')+' sobre '+peers.length+' productos.');
+    if(o.free==='gratis')why.push('Te salió gratis, pero vale por buscarlo, ordenarlo y entregarlo listo; por eso se compara con tus precios actuales, no a $0.');
+    if(o.cost)why.push('Tu costo de '+fmt(o.cost,'MXN')+' se cubre con margen x3 en digital.');
+  }
+  if(o.kind==='paquete'&&o.qty>1){base=base*Math.min(o.qty,7)*.72;why.push('Paquete de '+o.qty+': se suma con descuento de paquete para que convenga más que por separado.')}
+  const mid=nxNice(base*o.demand),min=nxNice(Math.max(o.cost*1.3,mid*.7)),max=nxNice(mid*1.5);
+  return {min,mid,max,why,med,collMed};
+}
+function initPriceAssistant(){
+  const cat=$q('#nx-price-cat');if(!cat||cat._nx)return;cat._nx=true;
+  cat.innerHTML=(CAT.categories||[]).map(c=>'<option>'+esc2(c)+'</option>').join('');
+  $q('#nx-price-products').innerHTML=activeProducts().slice(0,900).map(p=>'<option value="'+esc2(p.n)+'"></option>').join('');
+  $q('#nx-price-go').addEventListener('click',()=>{
+    const name=$q('#nx-price-name').value.trim();
+    const existing=activeProducts().find(p=>norm2(p.n)===norm2(name))||(name.length>5?activeProducts().find(p=>norm2(p.n).includes(norm2(name))):null);
+    const o={name,cat:$q('#nx-price-cat').value,kind:$q('#nx-price-kind').value,free:$q('#nx-price-free').value,
+      cost:parseFloat($q('#nx-price-cost').value)||0,time:parseFloat($q('#nx-price-time').value)||0,
+      demand:parseFloat($q('#nx-price-demand').value)||1,qty:Math.max(1,parseInt($q('#nx-price-qty').value)||1)};
+    if(existing&&!$q('#nx-price-cat').dataset.touched)o.cat=existing.c;
+    const r=nxPriceCalc(o);
+    const head=existing?'<div class="nx-bubble">Ese ya lo tienes: <b>'+esc2(existing.n)+'</b> · '+esc2(existing.c)+' · '+(existing.q||existing.p==null?'precio a cotizar':fmt(priceMXN(existing),'MXN'))+'. Si lo quieres repricing, esto te sugiero:</div>'
+      :'<div class="nx-bubble">«'+esc2(name||'Producto nuevo')+'» no está en tu catálogo todavía. Con tus datos, esto te sugiero:</div>';
+    $q('#nx-price-out').innerHTML=head+
+      '<div class="nx-price-grid"><div><span>Mínimo</span><b>'+fmt(r.min,'MXN')+'</b><small>≈ '+fmt(r.min/rate(),'USD')+'</small></div>'+
+      '<div class="rec"><span>Medio recomendado</span><b>'+fmt(r.mid,'MXN')+'</b><small>≈ '+fmt(r.mid/rate(),'USD')+'</small></div>'+
+      '<div><span>Máximo</span><b>'+fmt(r.max,'MXN')+'</b><small>≈ '+fmt(r.max/rate(),'USD')+'</small></div></div>'+
+      '<div class="nx-bubble"><b>¿Por qué?</b> '+r.why.join(' ')+' Ajuste por demanda aplicado. Es estimado con tus precios y tu tiempo, no precio de mercado en vivo; tú decides el final.</div>'+
+      '<div class="mini-row"><button class="btn btn-primary btn-sm" type="button" id="nx-price-apply">Aplicar '+fmt(r.mid,'MXN')+' al formulario de producto</button></div>';
+    $q('#nx-price-apply').onclick=()=>{
+      const pf=$q('#pf-price');if(pf){$q('#pf-cur').value='MXN';pf.value=r.mid;const q=$q('#pf-quote');if(q)q.checked=false;
+        if(name&&!$q('#pf-name').value)$q('#pf-name').value=name;
+        setNxMode('pos','productos');toast('Precio aplicado en Productos del POS. Revisa y guarda.');}
+    };
+  });
+  cat.addEventListener('change',()=>cat.dataset.touched='1');
+}
+/* ───────── Pedidos colorear (local, dueño) ───────── */
+function nxColOrders(){try{return JSON.parse(localStorage.getItem('nx_col_orders')||'[]')}catch(e){return[]}}
+function renderColOrders(){
+  const host=$q('#nx-col-orders');if(!host)return;const list=nxColOrders();
+  host.innerHTML=list.length?list.map((o,i)=>'<div class="mini-row" style="justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0"><span><b>'+esc2(o.code)+'</b> · '+esc2(o.title||'')+' · <b>'+(o.paid?'✅ Pagado':'⏳ Pendiente')+'</b></span><span class="mini-row"><button class="btn btn-ghost btn-sm" type="button" data-nxcol-paid="'+i+'">'+(o.paid?'Marcar pendiente':'Marcar pagado')+'</button><button class="btn btn-ghost btn-sm" type="button" data-nxcol-del="'+i+'">Borrar</button></span></div>').join('')
+    :'<p class="nx-note">Sin pedidos registrados en esta lap.</p>';
+  const save=l=>{try{localStorage.setItem('nx_col_orders',JSON.stringify(l))}catch(e){}renderColOrders()};
+  host.querySelectorAll('[data-nxcol-paid]').forEach(b=>b.onclick=()=>{const l=nxColOrders();l[+b.dataset.nxcolPaid].paid=!l[+b.dataset.nxcolPaid].paid;save(l)});
+  host.querySelectorAll('[data-nxcol-del]').forEach(b=>b.onclick=()=>{const l=nxColOrders();l.splice(+b.dataset.nxcolDel,1);save(l)});
+}
+function initColOrders(){
+  const b=$q('#nx-col-order-add');if(!b||b._nx)return;b._nx=true;
+  b.addEventListener('click',()=>{const code=$q('#nx-col-order-code').value.trim().toUpperCase()||nxOrderCode;
+    const l=nxColOrders();l.unshift({code,title:$q('#nx-col-order-title').value.trim(),paid:false,ts:Date.now()});
+    try{localStorage.setItem('nx_col_orders',JSON.stringify(l))}catch(e){}
+    $q('#nx-col-order-code').value='';$q('#nx-col-order-title').value='';renderColOrders();
+    toast('Pedido '+code+' registrado como pendiente. No entregues el original hasta marcar pagado.');});
+  renderColOrders();
+}
+/* ───────── Arranque / integración sin romper lo existente ───────── */
+const _renderStore=renderStore;
+renderStore=function(){_renderStore();renderCollectionUI();renderColoringGrid();
+  if($q('#nx-label-template'))renderLabelTemplateOptions();
+  if($q('[data-panel="nxmarketing"]')&&!document.querySelector('[data-panel="nxmarketing"]').hidden)renderMarketingPanel();
+  if($q('[data-panel="nxorden"]')&&!document.querySelector('[data-panel="nxorden"]').hidden)renderOrden();
+};
+const _enterPOS=enterPOS;
+enterPOS=function(){_enterPOS();buildModeSwitch();buildAdminPanels();setNxMode(nxPendingMode||nxMode||'pos');nxPendingMode=null};
+buildPublicSections();buildModeSwitch();buildAdminPanels();
+const _backStore=$q('#btn-back-store');if(_backStore){_backStore.textContent='← Volver a la tienda y cerrar sesión';_backStore.onclick=nxLogoutToStore}
+(function(){const host=$q('#client-list-pos');if(host&&!$q('#nx-points-anticheat')){
+  const n=document.createElement('p');n.id='nx-points-anticheat';n.className='nx-note';
+  n.innerHTML='<b>Anti-trampa:</b> los puntos solo se otorgan aquí en POS/Admin al cobrar. El código del cliente solo consulta saldo, no suma. El canje lo validas tú con cupón personal de un uso y los puntos se descuentan al confirmar el pago. El ticket dice cuántos puntos ganó.';
+  host.parentNode.insertBefore(n,host);}})();
+if(typeof receiptHTML==='function'){const _rh=receiptHTML;receiptHTML=function(s){let h=_rh(s);
+  if(s&&s.pointsEarned)h+='<p style="font-weight:900">⭐ Ganaste '+s.pointsEarned+' puntos NightX en esta compra.</p>';return h}}
+document.body.classList.add('nx-posmode');
+renderCollectionUI();renderColoringGrid();
+window.NightXV3={autoCollections,productCollections,collectionCounts,marketingSuggestions,rubrosDisponibles,nxPriceCalc,labelCalc,nxLogoutToStore};window.NightXV2=window.NightXV3;
+})();
+</script>
 </body>
 </html>
