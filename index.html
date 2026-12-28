@@ -6998,8 +6998,6 @@ section[data-panel="nxcolorear"] .form-grid{max-width:760px}
 #etiquetas .nx-label-simple>.form-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .nx-label-simple h3{margin:22px 0 8px}
 #nx-label-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:14px 0}
-#nx-label-canvas{width:100%;max-width:760px;margin:8px auto;display:block;background:#fff;border-radius:14px}
-#nx-label-summary{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.6}
 </style>
 <script>
 (function(){
@@ -7119,7 +7117,7 @@ function buildPublicSections(){
   </section>
   <section class="block" id="etiquetas">
     <a class="btn btn-ghost btn-sm nx-back" href="#inicio">← Volver a la tienda digital</a>
-    <div class="sec-head"><div><h2>🏷️ Etiquetas escolares por petición</h2><p>Escoge una categoría y un diseño disponible, pon tus datos y pide por WhatsApp. La vista previa lleva <b>marca de agua</b>; la <b>original limpia se manda tras confirmar tu pago</b>.</p></div></div>
+    <div class="sec-head"><div><h2>🏷️ Etiquetas escolares por petición</h2><p>Escoge una categoría y un diseño disponible, pon tus datos y pide por WhatsApp. La <b>original limpia se manda tras confirmar tu pago</b>.</p></div></div>
     <div class="feature-card nx-label-simple">
       <h3>1 · Escoge categoría y diseño</h3>
       <p class="nx-note">Hay diseños de <b>hoja completa</b> (varias etiquetas/diseños en una hoja) y de <b>1 etiqueta</b>. Toca el que te guste.</p>
@@ -7137,10 +7135,8 @@ function buildPublicSections(){
         <div class="field"><label for="nx-label-school">Escuela (opcional)</label><input id="nx-label-school" placeholder="Nombre de la escuela"></div>
         <div class="field"><label for="nx-label-qty">Cantidad</label><input id="nx-label-qty" type="number" min="1" step="1" value="1"></div>
       </div>
-      <h3>3 · Revisa y pide</h3>
-      <canvas id="nx-label-canvas" class="nx-canvas" width="1000" height="750" aria-label="Vista previa del diseño de etiquetas con marca de agua"></canvas>
+      <h3>3 · Pide por WhatsApp</h3>
       <p class="msg" id="nx-label-status" aria-live="polite"></p>
-      <div id="nx-label-summary" class="nx-note" aria-live="polite"></div>
       <p class="msg" id="nx-label-total" aria-live="polite"></p>
       <div class="mini-row">
         <a class="btn btn-wa" id="nx-label-wa" target="_blank" rel="noopener">Pedir etiquetas por WhatsApp</a>
@@ -7486,31 +7482,10 @@ function labelCalc(qty,price){
   return {qty:q,price:p,total:p>0?p*q:0};
 }
 function drawLabel(){
-  const cv=$q('#nx-label-canvas');if(!cv)return;
-  const x=cv.getContext('2d'),W=cv.width,H=cv.height,t=nxLabelTpl||nxLabelSelected();
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  if(nxLabelImg){
-    const sc=Math.min(W/nxLabelImg.width,H/nxLabelImg.height);
-    const w=nxLabelImg.width*sc,h=nxLabelImg.height*sc;
-    x.drawImage(nxLabelImg,(W-w)/2,(H-h)/2,w,h);
-    x.save();x.translate(W/2,H/2);x.rotate(-0.42);
-    x.font='900 54px Arial';x.textAlign='center';x.fillStyle='rgba(124,58,237,.28)';
-    for(let yy=-H;yy<=H;yy+=150)x.fillText('NightX-Store · VISTA PREVIA',0,yy);
-    x.restore();
-  }else{
-    x.fillStyle='#f4f0ff';x.fillRect(30,30,W-60,H-60);
-    x.fillStyle='#5b21b6';x.font='800 34px Arial';x.textAlign='center';
-    x.fillText(t?'Cargando diseño…':'Escoge un diseño disponible',W/2,H/2);
-  }
+  const t=nxLabelTpl||nxLabelSelected();
   const d=nxLabelValues(),price=t?nxLabelPrice(t):0,calc=labelCalc(d.cantidad,price);
-  const lines=[];
-  if(t)lines.push('<b>Diseño:</b> '+esc2(t.name)+' · '+esc2(nxLabelCat(t))+' · '+nxLabelKindTxt(t));
-  const datos=[['Nombre',[d.nombre,d.apellido].filter(Boolean).join(' ')],['Grado',d.grado],['Grupo',d.grupo],['Materia',d.materia],['Escuela',d.escuela]].filter(([,v])=>v);
-  if(datos.length)lines.push(datos.map(([k,v])=>'<b>'+k+':</b> '+esc2(v)).join(' · '));
-  lines.push('<b>Cantidad:</b> '+d.cantidad);
-  const sum=$q('#nx-label-summary');if(sum)sum.innerHTML=lines.join('<br>');
   const st=$q('#nx-label-status');
-  if(st)st.textContent=t?'Vista previa con marca de agua. La original limpia se manda tras confirmar tu pago.':'Todavía no hay diseños cargados. Pregunta por WhatsApp.';
+  if(st)st.textContent=t?('Diseño escogido: '+t.name+' · '+nxLabelCat(t)+' · '+nxLabelKindTxt(t)+'.'):'Todavía no hay diseños cargados. Pregunta por WhatsApp.';
   const tot=$q('#nx-label-total');
   if(tot)tot.textContent=price?('Total estimado: $'+calc.total+' MXN ('+d.cantidad+' × $'+price+'). Eduardo confirma disponibilidad y precio final por WhatsApp.'):'Precio a cotizar por WhatsApp.';
   const wa=$q('#nx-label-wa');
@@ -7524,7 +7499,7 @@ function drawLabel(){
     if(d.escuela)msg.push('Escuela: '+d.escuela);
     msg.push('Cantidad: '+d.cantidad);
     if(price)msg.push('Precio visto: $'+price+' MXN · Total estimado: $'+calc.total+' MXN');
-    msg.push('Sé que la vista previa lleva marca de agua y la original limpia se manda tras confirmar el pago.');
+    msg.push('Sé que la original limpia se manda tras confirmar el pago.');
     wa.href=waLink(msg.join('\n'));
   }
   renderLabelGallery();
@@ -7754,7 +7729,7 @@ function buildAdminPanels(){
   <section data-panel="nxetiquetas" hidden>
     <button class="btn btn-ghost btn-sm nx-back" type="button" data-nx-logout>← Volver a la tienda y cerrar sesión</button>
     <div class="panel"><h3>🏷️ Etiquetas escolares (Admin)</h3>
-      <p class="nx-note">Sube diseños disponibles por categoría: <b>hoja completa</b> o <b>1 etiqueta</b> (libros y libretas, gomas, lápices, circulares…). El cliente escoge diseño, pone sus datos y pide por WhatsApp; la vista previa lleva marca de agua y la original limpia la mandas tras el pago. Se publican como imagen ligera en <code>catalogo.json</code>; pocas y ligeras.</p>
+      <p class="nx-note">Sube diseños disponibles por categoría: <b>hoja completa</b> o <b>1 etiqueta</b> (libros y libretas, gomas, lápices, circulares…). El cliente escoge diseño, pone sus datos y pide por WhatsApp; la original limpia la mandas tras el pago. Se publican como imagen ligera en <code>catalogo.json</code>; pocas y ligeras.</p>
       <div class="mini-row"><button class="btn btn-primary" id="nx-open-labels" type="button">Abrir Etiquetas en modo Admin (subir diseños)</button></div>
       <h4>Diseños guardados</h4><div id="nx-label-admin-list"></div>
     </div>
