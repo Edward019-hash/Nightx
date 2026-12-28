@@ -6882,9 +6882,16 @@ body.nx-posmode .tabs button[data-nxgroup="admin"]{display:none!important}
 body.nx-adminmode .tabs button[data-nxgroup="pos"]{display:none!important}
 body.nx-adminmode .tabs button[data-nxgroup="admin"]{display:inline-flex!important}
 .nx-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-.nx-thumbs button{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#fff;cursor:pointer;width:84px;height:108px}
-.nx-thumbs button.on{outline:3px solid var(--rose,#e11d48)}
+.nx-thumbs .nx-thumb-wrap{position:relative;width:84px;height:108px;flex:0 0 auto}
+.nx-thumbs .nx-thumb{border:2px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:#fff;cursor:pointer;width:100%;height:100%;display:block}
+.nx-thumbs .nx-thumb.on{outline:3px solid var(--rose,#e11d48)}
 .nx-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.nx-thumbs .nx-thumb-remove{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#e11d48;color:#fff;font-weight:900;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.45);z-index:2}
+.nx-thumbs .nx-thumb-remove:hover{background:#be123c}
+#nx-col-remove-row{margin:2px 0 10px}
+#nx-col-remove-all{color:#fb7185;border-color:rgba(225,29,72,.55)}
+#colorear .btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none}
+#nx-col-wa.nx-disabled{opacity:.45;pointer-events:none}
 .nx-note{color:var(--muted);line-height:1.6;font-weight:600}
 .nx-range{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:8px 0;font-weight:800}
 #nx-label-canvas{touch-action:none;cursor:crosshair}
@@ -6935,6 +6942,7 @@ section[data-panel="nxcolorear"] .form-grid{max-width:760px}
   #nx-creator>input[type=range]{grid-column:1}
   #nx-creator>.check{grid-column:1}
   #nx-col-thumbs{grid-column:1}
+  #nx-col-remove-row{grid-column:1}
   #nx-col-canvas{grid-column:2;grid-row:3/span 9;position:sticky;top:92px;margin:0}
   #nx-col-status{grid-column:1}
   #nx-creator>.mini-row{grid-column:1}
@@ -7061,6 +7069,7 @@ function buildPublicSections(){
       <input id="nx-col-detail" type="range" min="1" max="8" value="5" style="width:100%">
       <label class="check"><input type="checkbox" id="nx-col-invert"> Invertir (para imágenes con fondo oscuro)</label>
       <div class="nx-thumbs" id="nx-col-thumbs"></div>
+      <div class="mini-row" id="nx-col-remove-row" hidden><button class="btn btn-ghost btn-sm" id="nx-col-remove-all" type="button">🗑 Quitar todas las imágenes</button></div>
       <canvas id="nx-col-canvas" class="nx-canvas" width="850" height="1100" aria-label="Vista previa con marca de agua de tu página para colorear"></canvas>
       <p class="msg" id="nx-col-status" aria-live="polite">Sube una imagen para ver tu página para colorear.</p>
       <div class="mini-row">
@@ -7154,42 +7163,77 @@ function nxBoxBlur(src,W,H,r){
       acc+=tmp[Math.min(H-1,y+r+1)*W+x]-tmp[Math.max(0,y-r)*W+x];}}
   return out;
 }
-/* Contorno limpio tipo libro para colorear:
-   suavizado previo (mata textura/ruido) + dodge contra fondo borroso +
-   gradiente Sobel + histéresis (línea débil solo si toca una fuerte) +
-   limpieza de píxeles aislados + engrosado ligero en trazo marcado. */
-function nxColoringEdges(gray,W,H,thr,clean){
-  const sr=clean>=5?2:1,smooth=nxBoxBlur(nxBoxBlur(gray,W,H,sr),W,H,sr);
-  const bg=nxBoxBlur(gray,W,H,Math.max(3,clean));
-  const score=new Float32Array(W*H);
+/* Contorno limpio tipo libro para colorear (v3.5):
+   suavizado previo doble (mata textura) + gradiente Sobel con supresión
+   de no-máximos (línea fina y pareja, no doble/rayada) + dodge atenuado
+   (el sombreado suave ya no se vuelve mancha) + histéresis + cierre de
+   huecos de 1px + fuera trazos cortos sueltos (rayitas internas) +
+   engrosado parejo de 1px. El marco de la imagen subida no se dibuja. */
+function nxColoringEdges(gray,W,H,thr,clean,rect){
+  const sr=clean>=3?2:1,smooth=nxBoxBlur(nxBoxBlur(gray,W,H,sr),W,H,sr);
+  const bg=nxBoxBlur(gray,W,H,Math.max(4,clean+2));
+  const score=new Float32Array(W*H),dir=new Uint8Array(W*H);
   for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
     const i=y*W+x;
     const gx=(smooth[i-W+1]+2*smooth[i+1]+smooth[i+W+1])-(smooth[i-W-1]+2*smooth[i-1]+smooth[i+W-1]);
     const gy=(smooth[i+W-1]+2*smooth[i+W]+smooth[i+W+1])-(smooth[i-W-1]+2*smooth[i-W]+smooth[i-W+1]);
     const grad=Math.sqrt(gx*gx+gy*gy)/4;
-    const dodge=Math.max(0,bg[i]-smooth[i])*1.0;
-    score[i]=Math.max(dodge,grad);
+    const dodge=Math.max(0,bg[i]-smooth[i]);
+    score[i]=Math.max(grad*1.1,dodge*.5);
+    const ax=Math.abs(gx),ay=Math.abs(gy);
+    dir[i]=ax>ay*2.4?0:(ay>ax*2.4?1:((gx>0)===(gy>0)?2:3));
+  }
+  if(rect){ /* fuera el rectángulo del borde de la foto subida */
+    const x0=Math.max(1,Math.round(rect.x)),x1=Math.min(W-2,Math.round(rect.x+rect.w));
+    const y0=Math.max(1,Math.round(rect.y)),y1=Math.min(H-2,Math.round(rect.y+rect.h));
+    for(let x=x0;x<=x1;x++)for(let k=-2;k<=2;k++){
+      if(y0+k>=0&&y0+k<H)score[(y0+k)*W+x]=0;
+      if(y1+k>=0&&y1+k<H)score[(y1+k)*W+x]=0;}
+    for(let y=y0;y<=y1;y++)for(let k=-2;k<=2;k++){
+      if(x0+k>=0&&x0+k<W)score[y*W+x0+k]=0;
+      if(x1+k>=0&&x1+k<W)score[y*W+x1+k]=0;}
+  }
+  /* supresión de no-máximos: solo el centro del borde, línea pareja */
+  const weakThr=thr*(thr<=30?.62:.72);
+  const nms=new Float32Array(W*H),off=[[1,0],[0,1],[1,1],[1,-1]];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=y*W+x;if(score[i]<=weakThr)continue;
+    const o=off[dir[i]],a=score[i+o[1]*W+o[0]],b=score[i-o[1]*W-o[0]];
+    if(score[i]>=a&&score[i]>=b)nms[i]=score[i];
   }
   const strong=new Uint8Array(W*H),weak=new Uint8Array(W*H);
-  for(let i=0;i<W*H;i++){if(score[i]>thr)strong[i]=1;else if(score[i]>thr*.75)weak[i]=1}
-  const line=Uint8Array.from(strong),stack=[];
+  for(let i=0;i<W*H;i++){if(nms[i]>thr)strong[i]=1;else if(nms[i]>weakThr)weak[i]=1}
+  let line=Uint8Array.from(strong);const stack=[];
   for(let i=0;i<W*H;i++)if(strong[i])stack.push(i);
   while(stack.length){const i=stack.pop(),x=i%W,y=(i/W)|0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
       const j=ny*W+nx;if(weak[j]&&!line[j]){line[j]=1;stack.push(j)}}}
-  /* fuera píxeles aislados (ruido suelto) */
-  const cleanLine=new Uint8Array(W*H);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!line[i])continue;
-    let nb=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;
-      if(nx>=0&&ny>=0&&nx<W&&ny<H&&line[ny*W+nx])nb++}
-    if(nb>=2)cleanLine[i]=1}
-  /* trazo marcado: engrosa 1px para que no salga rayado/delgado */
-  let out=cleanLine;
-  if(thr<=30){out=new Uint8Array(W*H);
+  /* cierre: une huecos de 1px en contornos principales */
+  const dil=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    dil[i]=(line[i]||(x>0&&line[i-1])||(x<W-1&&line[i+1])||(y>0&&line[i-W])||(y<H-1&&line[i+W]))?1:0}
+  const closed=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+    closed[i]=(dil[i]&&(x===0||dil[i-1])&&(x===W-1||dil[i+1])&&(y===0||dil[i-W])&&(y===H-1||dil[i+W]))?1:0}
+  line=closed;
+  /* fuera trazos cortos sueltos: rayitas de sombreado y ruido.
+     Los contornos de cara/sombrero/manos son largos y se quedan. */
+  const minLen=Math.round((14+clean*9)*(thr<=30?.55:1)),seen=new Uint8Array(W*H),kept=new Uint8Array(W*H);
+  for(let s0=0;s0<W*H;s0++){
+    if(!line[s0]||seen[s0])continue;
+    const comp=[s0];seen[s0]=1;
+    for(let q=0;q<comp.length;q++){const i=comp[q],x=i%W,y=(i/W)|0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;
+        const j=ny*W+nx;if(line[j]&&!seen[j]){seen[j]=1;comp.push(j)}}}
+    if(comp.length>=minLen)for(const i of comp)kept[i]=1;
+  }
+  /* engrosado parejo de 1px (Normal y Marcado): trazo de libro, no rayado */
+  let out=kept;
+  if(thr<=52){out=new Uint8Array(W*H);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
-      out[i]=(cleanLine[i]||(x>0&&cleanLine[i-1])||(y>0&&cleanLine[i-W]))?1:0}}
+      out[i]=(kept[i]||(x>0&&kept[i-1])||(y>0&&kept[i-W]))?1:0}}
   const px=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++)px[i]=out[i]?0:255;
   return px;
@@ -7207,14 +7251,27 @@ function processColoring(img){
     if(invert)g=255-g;
     gray[p]=g;
   }
-  const px=nxColoringEdges(gray,W,H,thr,clean);
+  const px=nxColoringEdges(gray,W,H,thr,clean,{x:ox,y:oy,w:w,h:h});
   for(let i=0,p=0;i<a.data.length;i+=4,p++){a.data[i]=a.data[i+1]=a.data[i+2]=px[p];a.data[i+3]=255}
   x.putImageData(a,0,0);return c;
+}
+function syncColoringButtons(){
+  const has=nxPages.length>0;
+  const dp=$q('#nx-col-download-preview');if(dp)dp.disabled=!has;
+  const pdf=$q('#nx-col-download-pdf');if(pdf)pdf.disabled=!has;
+  const add=$q('#nx-col-add-product');if(add)add.disabled=!has;
+  const wa=$q('#nx-col-wa');
+  if(wa){wa.classList.toggle('nx-disabled',!has);wa.setAttribute('aria-disabled',String(!has));if(!has)wa.removeAttribute('href')}
+  const row=$q('#nx-col-remove-row');if(row)row.hidden=!has;
+  const all=$q('#nx-col-remove-all');
+  if(all)all.textContent=nxPages.length>1?'🗑 Quitar todas las imágenes ('+nxPages.length+')':'🗑 Quitar la imagen';
 }
 function drawColoringPreview(){
   const cv=$q('#nx-col-canvas');if(!cv)return;const x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
-  if(!nxPages.length){x.fillStyle='#888';x.font='700 34px sans-serif';x.textAlign='center';x.fillText('Tu página para colorear aparecerá aquí',cv.width/2,cv.height/2);return}
+  if(!nxPages.length){nxPageSel=0;x.fillStyle='#888';x.font='700 34px sans-serif';x.textAlign='center';x.fillText('Tu página para colorear aparecerá aquí',cv.width/2,cv.height/2);
+    $q('#nx-col-status').textContent='Sube una imagen para ver tu página para colorear.';
+    renderColoringThumbs();syncColoringButtons();return}
   const page=processColoring(nxPages[nxPageSel].img);nxPages[nxPageSel].canvas=page;
   x.drawImage(page,0,0);
   x.save();x.translate(cv.width/2,cv.height/2);x.rotate(-.5);x.font='900 54px sans-serif';x.textAlign='center';
@@ -7223,12 +7280,13 @@ function drawColoringPreview(){
   x.restore();
   $q('#nx-col-status').textContent='Página '+(nxPageSel+1)+' de '+nxPages.length+' · vista previa con marca de agua. El original limpio se entrega por WhatsApp.';
   const title=$q('#nx-col-title').value.trim()||'Mi libro para colorear';
+  syncColoringButtons();
   $q('#nx-col-wa').href=waLink('Hola NightX-Store 🌙 Creé mi libro para colorear «'+title+'» con '+nxPages.length+' página(s). Código de pedido: '+nxOrderCode+'. Quiero el original sin marca de agua, con portada. Te mando mis imágenes originales por aquí.');
   renderColoringThumbs();
 }
 function renderColoringThumbs(){
   const host=$q('#nx-col-thumbs');if(!host)return;
-  host.innerHTML=nxPages.map((p,i)=>'<button type="button" data-nxpage="'+i+'" class="'+(i===nxPageSel?'on':'')+'" aria-label="Página '+(i+1)+'"><img src="'+p.img.src+'" alt=""></button>').join('');
+  host.innerHTML=nxPages.map((p,i)=>'<span class="nx-thumb-wrap"><button type="button" data-nxpage="'+i+'" class="nx-thumb'+(i===nxPageSel?' on':'')+'" aria-label="Ver página '+(i+1)+'"><img src="'+p.img.src+'" alt=""></button><button type="button" data-nxremove="'+i+'" class="nx-thumb-remove" aria-label="Quitar página '+(i+1)+'" title="Quitar esta imagen">✕</button></span>').join('');
 }
 function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type||'image/png',q))}
@@ -7275,7 +7333,20 @@ function initColoring(){
   const files=$q('#nx-col-files');if(!files||files._nx)return;files._nx=true;
   files.addEventListener('change',async e=>{
     for(const f of e.target.files){try{nxPages.push({img:await loadImageFile(f),name:f.name})}catch(err){}}
-    nxPageSel=Math.max(0,nxPages.length-1);drawColoringPreview();
+    nxPageSel=Math.max(0,nxPages.length-1);e.target.value='';drawColoringPreview();
+  });
+  function removeColoringPage(i){
+    if(i<0||i>=nxPages.length)return;
+    nxPages.splice(i,1);
+    if(i<nxPageSel)nxPageSel--;
+    if(nxPageSel>=nxPages.length)nxPageSel=Math.max(0,nxPages.length-1);
+    drawColoringPreview();
+  }
+  const removeAll=$q('#nx-col-remove-all');
+  if(removeAll)removeAll.addEventListener('click',()=>{
+    if(!nxPages.length)return;
+    if(nxPages.length>1&&!confirm('¿Quitar las '+nxPages.length+' imágenes de tu libro para colorear?'))return;
+    nxPages=[];nxPageSel=0;drawColoringPreview();
   });
   let colTimer=0;const scheduleColoring=()=>{clearTimeout(colTimer);colTimer=setTimeout(drawColoringPreview,160)};
   ['nx-col-threshold','nx-col-detail'].forEach(id=>$q('#'+id).addEventListener('input',e=>{$q('#'+id+'-v').textContent=e.target.value;scheduleColoring()}));
@@ -7293,7 +7364,7 @@ function initColoring(){
   }
   $q('#nx-col-invert').addEventListener('change',drawColoringPreview);
   $q('#nx-col-title').addEventListener('input',drawColoringPreview);
-  $q('#nx-col-thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-nxpage]');if(b){nxPageSel=+b.dataset.nxpage;drawColoringPreview()}});
+  $q('#nx-col-thumbs').addEventListener('click',e=>{const r=e.target.closest('[data-nxremove]');if(r){removeColoringPage(+r.dataset.nxremove);return}const b=e.target.closest('[data-nxpage]');if(b){nxPageSel=+b.dataset.nxpage;drawColoringPreview()}});
   $q('#nx-col-download-preview').addEventListener('click',async()=>{
     if(!nxPages.length)return toast('Primero sube una imagen.');
     downloadBlob(await canvasBlob($q('#nx-col-canvas')),'nightx-colorear-vista-previa.png');
